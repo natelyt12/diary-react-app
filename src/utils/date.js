@@ -5,3 +5,17 @@ export function getTodayKey() {
   const day = String(now.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
 }
+
+/**
+ * Định dạng timestamp (ms) thành chuỗi ngày dd/mm/yyyy.
+ * @param {number} timestamp
+ * @returns {string}
+ */
+export function formatDiaryDate(timestamp) {
+  const date = new Date(timestamp);
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const year = date.getFullYear();
+  return `${day}/${month}/${year}`;
+}
+

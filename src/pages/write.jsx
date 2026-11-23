@@ -1,50 +1,83 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { X } from "@phosphor-icons/react";
 import Button from "../components/interface/Button";
 import DiaryEditor from "../components/editor/DiaryEditor";
 import { MOOD_LEVELS } from "../constants/moodLevels";
 import Popup from "../components/interface/Popup";
+import {
+  createDiary,
+  extractPlainText,
+  getDiaryById,
+  updateDiary,
+} from "../services/diaryService";
+
+function hasImageNode(node) {
+  if (!node || typeof node !== "object") return false;
+  if (node.type === "image") return true;
+  if (!Array.isArray(node.content)) return false;
+  return node.content.some(hasImageNode);
+}
 
 const Write = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const editId = searchParams.get("id");
+
   const [selectedMood, setSelectedMood] = useState(0);
   const [hoveredMood, setHoveredMood] = useState(null);
-
-  const [isMoodSelectedModal, setIsMoodSelectedModal] = useState(false);
-
+  const [warningMessage, setWarningMessage] = useState("");
   const [content, setContent] = useState(null);
+  const [initialContent, setInitialContent] = useState(null);
 
-  const getEditorContent = () => {
-    const entry = {
-      mood: selectedMood,
-      content: content,
-      createdAt: new Date().toISOString(),
-    };
-    console.log(entry);
-  };
+  useEffect(() => {
+    if (!editId) return;
+    getDiaryById(editId).then((diary) => {
+      if (!diary) return;
+      setSelectedMood(diary.mood ?? 0);
+      setContent(diary.content ?? null);
+      setInitialContent(diary.content ?? null);
+    });
+  }, [editId]);
 
-  const handleUploadDiary = () => {
-    if (!selectedMood) setIsMoodSelectedModal(true);
+  const handleUploadDiary = async () => {
+    if (!selectedMood) {
+      setWarningMessage("Bạn chưa chọn cảm xúc cho nhật ký của mình.");
+      return;
+    }
+
+    const hasText = Boolean(extractPlainText(content));
+    const hasImage = hasImageNode(content);
+    if (!hasText && !hasImage) {
+      setWarningMessage("Bạn chưa viết nội dung cho nhật ký của mình.");
+      return;
+    }
+
+    if (editId) {
+      await updateDiary(editId, { mood: selectedMood, content });
+    } else {
+      await createDiary({ mood: selectedMood, content });
+    }
+    navigate("/");
   };
 
   return (
     <div className="min-h-dvh flex flex-col bg-neutral-50">
       <Popup
-        isOpen={isMoodSelectedModal}
-        onClose={() => setIsMoodSelectedModal(false)}
+        isOpen={Boolean(warningMessage)}
+        onClose={() => setWarningMessage("")}
         title="Lưu ý"
       >
-        <p>Bạn chưa chọn cảm xúc cho nhật ký của mình</p>
+        <p>{warningMessage}</p>
         <div className="flex justify-end gap-2 mt-6">
-          <Button onClick={() => setIsMoodSelectedModal(false)}>OK</Button>
+          <Button onClick={() => setWarningMessage("")}>OK</Button>
         </div>
       </Popup>
 
       <header className="bg-white border-b border-neutral-200">
         <div className="max-w-7xl w-full mx-auto flex items-center justify-between px-6 h-16">
           <h1 className="text-base font-semibold text-neutral-900">
-            Viết nhật ký mới
+            {editId ? "Chỉnh sửa nhật ký" : "Viết nhật ký mới"}
           </h1>
           <Button
             variant="ghost"
@@ -97,21 +130,14 @@ const Write = () => {
           </div>
 
           <div className="bg-white rounded-xl p-4 shadow-card flex gap-2 flex-col">
-            <Button className="w-full" onClick={() => handleUploadDiary()}>
-              Đăng nhật ký
-            </Button>
-            <Button
-              className="w-full"
-              variant="secondary"
-              onClick={() => getEditorContent()}
-            >
-              Output đầu ra của nhật ký (test)
+            <Button className="w-full" onClick={handleUploadDiary}>
+              {editId ? "Lưu thay đổi" : "Đăng nhật ký"}
             </Button>
           </div>
         </aside>
 
         <section className="flex-1 bg-white rounded-xl px-4 py-3 shadow-card min-h-105">
-          <DiaryEditor onchange={setContent} />
+          <DiaryEditor onchange={setContent} initialContent={initialContent} />
         </section>
       </main>
     </div>
