@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Playwright & screenshots in temp
+src/temp/playwright/
+src/temp/screenshots/

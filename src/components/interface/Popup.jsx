@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from "motion/react";
 import { X } from "@phosphor-icons/react";
 import Button from "./Button";
 
@@ -7,34 +8,47 @@ import Button from "./Button";
  * @param {object} props
  * @param {boolean} props.isOpen - Trạng thái đóng/mở của popup.
  * @param {() => void} props.onClose - Hàm được gọi khi bấm nút đóng hoặc bấm ra ngoài nền tối.
- * @param {string} [props.title] - Tiêu đề hiển thị ở đầu popup.
+ * @param {string | import("react").ReactNode} [props.title] - Tiêu đề hiển thị ở đầu popup.
+ * @param {string} [props.maxWidth='max-w-md'] - Class độ rộng tối đa của popup.
  * @param {import("react").ReactNode} props.children - Nội dung bên trong popup.
  */
-const Popup = ({ isOpen, onClose, title, children }) => {
-  if (!isOpen) return null;
-
+const Popup = ({ isOpen, onClose, title, maxWidth = "max-w-md", children }) => {
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-      onClick={onClose}
-    >
-      <div
-        className="w-full max-w-md bg-white rounded-2xl shadow-card"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between mb-4 py-2 pr-2 pl-5 border-b border-neutral-300">
-          <h3 className="text-base font-semibold text-neutral-900">{title}</h3>
-          <Button
-            variant="ghost"
-            icon={<X size={18} />}
-            onClick={onClose}
-            aria-label="Đóng"
-          />
-        </div>
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          onClick={onClose}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 8 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className={`w-full ${maxWidth} bg-white rounded-2xl shadow-card`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-4 py-2 pr-2 pl-5 border-b border-neutral-300">
+              <h3 className="text-base font-semibold text-neutral-900">
+                {title}
+              </h3>
+              <Button
+                variant="ghost"
+                icon={<X size={18} />}
+                onClick={onClose}
+                aria-label="Đóng"
+              />
+            </div>
 
-        <div className="px-5 pb-5">{children}</div>
-      </div>
-    </div>
+            <div className="px-5 pb-5">{children}</div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };
 
