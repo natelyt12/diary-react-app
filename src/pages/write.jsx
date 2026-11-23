@@ -41,11 +41,6 @@ const Write = () => {
   }, [editId]);
 
   const handleUploadDiary = async () => {
-    if (!selectedMood) {
-      setWarningMessage("Bạn chưa chọn cảm xúc cho nhật ký của mình.");
-      return;
-    }
-
     const hasText = Boolean(extractPlainText(content));
     const hasImage = hasImageNode(content);
     if (!hasText && !hasImage) {

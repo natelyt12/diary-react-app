@@ -35,7 +35,7 @@ const Sidebar = () => {
           className="w-full"
           variant="secondary"
         >
-          Tóm tắt AI
+          Trích xuất nhật ký
         </Button>
       </div>
     </div>

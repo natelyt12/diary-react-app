@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import {
@@ -8,6 +8,7 @@ import {
   BookOpenText,
 } from "@phosphor-icons/react";
 import Button from "../interface/Button";
+import DiarySheet from "../interface/DiarySheet";
 import Popup from "../interface/Popup";
 import DiaryViewer from "../editor/DiaryViewer";
 import { MOOD_LEVELS } from "../../constants/moodLevels";
@@ -15,7 +16,7 @@ import { deleteDiary, getAllDiaries } from "../../services/diaryService";
 import { formatDiaryDate } from "../../utils/date";
 
 const MOOD_MAP = Object.fromEntries(MOOD_LEVELS.map((m) => [m.value, m]));
-const COLLAPSED_MAX_HEIGHT = 176; // 11rem (max-h-44), tương đương ~6-7 dòng
+const PREVIEW_CHAR_LIMIT = 250;
 
 function groupDiariesByMonth(diaries) {
   const groups = [];
@@ -43,98 +44,74 @@ const DiaryCard = ({
   onEdit,
   onRequestDelete,
 }) => {
-  const contentRef = useRef(null);
-  const [isOverflowing, setIsOverflowing] = useState(false);
-
-  useEffect(() => {
-    const el = contentRef.current;
-    if (!el) return;
-
-    const checkOverflow = () => {
-      setIsOverflowing(el.scrollHeight > COLLAPSED_MAX_HEIGHT);
-    };
-
-    checkOverflow();
-    const observer = new ResizeObserver(checkOverflow);
-    observer.observe(el);
-
-    return () => observer.disconnect();
-  }, [diary.content]);
+  const isLong = (diary.plainText?.length ?? 0) > PREVIEW_CHAR_LIMIT;
 
   return (
-    <div
-      role="button"
-      tabIndex={0}
-      onClick={onView}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onView();
-        }
-      }}
-      className="relative bg-white rounded-2xl p-5 shadow-card cursor-pointer transition-all hover:ring-1 hover:ring-neutral-300 text-left"
-    >
-      <div
-        ref={contentRef}
-        className={`relative flow-root ${
-          isOverflowing ? "max-h-44 overflow-hidden" : ""
-        }`}
-      >
+    <div className="bg-white rounded-2xl p-5 shadow-card flex items-start gap-4 text-left transition-all hover:ring-1 hover:ring-neutral-300">
+      <div className="flex-1 min-w-0">
         <div
-          className="float-right ml-4 mb-1 flex items-center gap-1.5"
-          onClick={(e) => e.stopPropagation()}
+          onClick={onView}
+          className={`relative cursor-pointer ${
+            isLong ? "max-h-44 overflow-hidden" : ""
+          }`}
         >
-          <button
-            type="button"
-            onClick={onEdit}
-            aria-label="Chỉnh sửa nhật ký"
-            title="Chỉnh sửa"
-            className="w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-600 hover:text-neutral-900 flex items-center justify-center transition-colors cursor-pointer"
-          >
-            <PencilSimple size={15} />
-          </button>
+          <DiaryViewer content={diary.content} />
 
-          <div className="relative">
-            <button
-              type="button"
-              onClick={onToggleMenu}
-              aria-label="Tùy chọn"
-              title="Tùy chọn"
-              className="w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-600 hover:text-neutral-900 flex items-center justify-center transition-colors cursor-pointer"
-            >
-              <DotsThree size={18} weight="bold" />
-            </button>
-
-            {isMenuOpen && (
-              <div className="absolute right-0 mt-1.5 w-36 bg-white rounded-xl shadow-card border border-neutral-100 py-1 z-20">
-                <button
-                  type="button"
-                  onClick={onRequestDelete}
-                  className="w-full px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2 cursor-pointer"
-                >
-                  <Trash size={15} />
-                  <span>Xóa nhật ký</span>
-                </button>
-              </div>
-            )}
-          </div>
+          {isLong && (
+            <div
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-white to-transparent"
+              aria-hidden="true"
+            />
+          )}
         </div>
 
-        <DiaryViewer content={diary.content} />
-
-        {isOverflowing && (
-          <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-white to-transparent"
-            aria-hidden="true"
-          />
+        {isLong && (
+          <button
+            type="button"
+            onClick={onView}
+            className="mt-2 text-xs font-medium text-neutral-400 hover:text-neutral-600 cursor-pointer"
+          >
+            Nhấn để xem toàn bộ
+          </button>
         )}
       </div>
 
-      {isOverflowing && (
-        <p className="mt-2 text-xs font-medium text-neutral-400">
-          Nhấn để xem toàn bộ
-        </p>
-      )}
+      <div className="flex flex-col gap-1.5 shrink-0">
+        <button
+          type="button"
+          onClick={onEdit}
+          aria-label="Chỉnh sửa nhật ký"
+          title="Chỉnh sửa"
+          className="w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-600 hover:text-neutral-900 flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <PencilSimple size={15} />
+        </button>
+
+        <div className="relative">
+          <button
+            type="button"
+            onClick={onToggleMenu}
+            aria-label="Tùy chọn"
+            title="Tùy chọn"
+            className="w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-600 hover:text-neutral-900 flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <DotsThree size={18} weight="bold" />
+          </button>
+
+          {isMenuOpen && (
+            <div className="absolute right-0 mt-1.5 w-36 bg-white rounded-xl shadow-card border border-neutral-100 py-1 z-20">
+              <button
+                type="button"
+                onClick={onRequestDelete}
+                className="w-full px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2 cursor-pointer"
+              >
+                <Trash size={15} />
+                <span>Xóa nhật ký</span>
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 };
@@ -163,10 +140,9 @@ const Timeline = () => {
 
   return (
     <div className="w-full md:flex-3 md:my-6 min-w-0">
-      <Popup
+      <DiarySheet
         isOpen={Boolean(viewingDiary)}
         onClose={() => setViewingDiary(null)}
-        maxWidth="max-w-2xl"
         title={
           viewingDiary ? (
             <span className="inline-flex items-center gap-2 text-sm">
@@ -184,13 +160,9 @@ const Timeline = () => {
             ""
           )
         }
-      >
-        {viewingDiary && (
-          <>
-            <div className="max-h-[65dvh] overflow-y-auto pr-1">
-              <DiaryViewer content={viewingDiary.content} />
-            </div>
-            <div className="flex justify-end gap-2 mt-5 pt-3 border-t border-neutral-100">
+        footer={
+          viewingDiary && (
+            <>
               <Button
                 variant="secondary"
                 icon={<PencilSimple size={16} />}
@@ -203,10 +175,12 @@ const Timeline = () => {
                 Chỉnh sửa
               </Button>
               <Button onClick={() => setViewingDiary(null)}>Đóng</Button>
-            </div>
-          </>
-        )}
-      </Popup>
+            </>
+          )
+        }
+      >
+        {viewingDiary && <DiaryViewer content={viewingDiary.content} />}
+      </DiarySheet>
 
       <Popup
         isOpen={Boolean(deletingDiary)}
@@ -249,13 +223,13 @@ const Timeline = () => {
           </Button>
         </div>
       ) : (
-        <div className="relative pl-6 space-y-8 before:content-[''] before:absolute before:left-[6px] before:-translate-x-1/2 before:top-2.5 before:bottom-2 before:w-px before:bg-neutral-300">
+        <div className="relative pl-6 space-y-8 before:content-[''] before:absolute before:left-1.5 before:-translate-x-1/2 before:top-2.5 before:bottom-2 before:w-px before:bg-neutral-300">
           {groupDiariesByMonth(diaries).map((group) => (
             <section key={group.key} className="space-y-6">
               {/* Checkpoint lớn theo tháng */}
               <div className="relative flex items-baseline gap-2">
                 <span
-                  className="absolute -left-[18px] -translate-x-1/2 top-1/2 -translate-y-1/2 w-4 h-4 rotate-45 bg-white border-2 border-neutral-600"
+                  className="absolute -left-4.5 -translate-x-1/2 top-1/2 -translate-y-1/2 w-4 h-4 rotate-45 bg-white border-2 border-neutral-600"
                   aria-hidden="true"
                 />
                 <h2 className="text-base font-bold text-neutral-900">
@@ -276,7 +250,7 @@ const Timeline = () => {
                       {/* Dòng ngày tháng + cảm xúc + mốc hình thoi căn giữa trục dọc */}
                       <div className="relative flex items-center gap-2 text-xs text-neutral-600 mb-2">
                         <span
-                          className="absolute -left-[18px] -translate-x-1/2 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rotate-45 bg-white border-[1.5px] border-neutral-500"
+                          className="absolute -left-4.5 -translate-x-1/2 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rotate-45 bg-white border-[1.5px] border-neutral-500"
                           aria-hidden="true"
                         />
                         <time className="font-medium text-neutral-700">
