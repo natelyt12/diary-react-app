@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
+import { motion } from "motion/react";
 import {
   DotsThree,
   PencilSimple,
@@ -13,10 +14,11 @@ import Popup from "../interface/Popup";
 import DiaryViewer from "../editor/DiaryViewer";
 import { MOOD_LEVELS } from "../../constants/moodLevels";
 import { deleteDiary, getAllDiaries } from "../../services/diaryService";
-import { formatDiaryDate } from "../../utils/date";
+import { formatDiaryDate, formatDiaryTime } from "../../utils/date";
 
 const MOOD_MAP = Object.fromEntries(MOOD_LEVELS.map((m) => [m.value, m]));
-const PREVIEW_CHAR_LIMIT = 250;
+const PREVIEW_CHAR_LIMIT = 450;
+const PAGE_SIZE = 10;
 
 function groupDiariesByMonth(diaries) {
   const groups = [];
@@ -47,14 +49,12 @@ const DiaryCard = ({
   const isLong = (diary.plainText?.length ?? 0) > PREVIEW_CHAR_LIMIT;
 
   return (
-    <div className="bg-white rounded-2xl p-5 shadow-card flex items-start gap-4 text-left transition-all hover:ring-1 hover:ring-neutral-300">
+    <div
+      onClick={onView}
+      className="bg-white rounded-2xl p-5 shadow-card flex items-start gap-4 text-left transition-all hover:ring-1 hover:ring-neutral-300 cursor-pointer"
+    >
       <div className="flex-1 min-w-0">
-        <div
-          onClick={onView}
-          className={`relative cursor-pointer ${
-            isLong ? "max-h-44 overflow-hidden" : ""
-          }`}
-        >
+        <div className={`relative ${isLong ? "max-h-72 overflow-hidden" : ""}`}>
           <DiaryViewer content={diary.content} />
 
           {isLong && (
@@ -66,17 +66,16 @@ const DiaryCard = ({
         </div>
 
         {isLong && (
-          <button
-            type="button"
-            onClick={onView}
-            className="mt-2 text-xs font-medium text-neutral-400 hover:text-neutral-600 cursor-pointer"
-          >
+          <span className="inline-block mt-2 text-xs font-medium text-neutral-400">
             Nhấn để xem toàn bộ
-          </button>
+          </span>
         )}
       </div>
 
-      <div className="flex flex-col gap-1.5 shrink-0">
+      <div
+        className="flex flex-col gap-2 shrink-0"
+        onClick={(e) => e.stopPropagation()}
+      >
         <button
           type="button"
           onClick={onEdit}
@@ -99,7 +98,7 @@ const DiaryCard = ({
           </button>
 
           {isMenuOpen && (
-            <div className="absolute right-0 mt-1.5 w-36 bg-white rounded-xl shadow-card border border-neutral-100 py-1 z-20">
+            <div className="absolute right-0 mt-1.5 w-36 bg-white rounded-xl shadow-card border border-neutral-100 z-20">
               <button
                 type="button"
                 onClick={onRequestDelete}
@@ -119,11 +118,13 @@ const DiaryCard = ({
 const Timeline = () => {
   const navigate = useNavigate();
   const diaries = useLiveQuery(() => getAllDiaries(), []);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [openMenuId, setOpenMenuId] = useState(null);
   const [viewingDiary, setViewingDiary] = useState(null);
   const [deletingDiary, setDeletingDiary] = useState(null);
 
-  if (!diaries) return null;
+  const visibleDiaries = diaries ? diaries.slice(0, visibleCount) : [];
+  const hasMore = diaries ? visibleCount < diaries.length : false;
 
   const viewingMood = viewingDiary
     ? MOOD_MAP[viewingDiary.mood] || MOOD_MAP[0]
@@ -204,7 +205,7 @@ const Timeline = () => {
         </div>
       </Popup>
 
-      {diaries.length === 0 ? (
+      {!diaries ? null : diaries.length === 0 ? (
         <div className="bg-white rounded-2xl p-10 shadow-card flex flex-col items-center justify-center text-center min-h-80">
           <div className="w-12 h-12 rounded-full bg-neutral-100 flex items-center justify-center text-neutral-400 mb-3">
             <BookOpenText size={24} />
@@ -224,7 +225,7 @@ const Timeline = () => {
         </div>
       ) : (
         <div className="relative pl-6 space-y-8 before:content-[''] before:absolute before:left-1.5 before:-translate-x-1/2 before:top-2.5 before:bottom-2 before:w-px before:bg-neutral-300">
-          {groupDiariesByMonth(diaries).map((group) => (
+          {groupDiariesByMonth(visibleDiaries).map((group) => (
             <section key={group.key} className="space-y-6">
               {/* Checkpoint lớn theo tháng */}
               <div className="relative flex items-baseline gap-2">
@@ -241,12 +242,24 @@ const Timeline = () => {
               </div>
 
               <div className="space-y-6">
-                {group.items.map((diary) => {
+                {group.items.map((diary, itemIdx) => {
                   const mood = MOOD_MAP[diary.mood] || MOOD_MAP[0];
                   const isMenuOpen = openMenuId === diary.id;
 
                   return (
-                    <article key={diary.id} className="relative">
+                    <motion.article
+                      key={diary.id}
+                      initial={{ y: "100dvh" }}
+                      animate={{
+                        y: 0,
+                        transition: {
+                          duration: 1,
+                          delay: 0.5 + (itemIdx % PAGE_SIZE) * 0.1,
+                          ease: [0.16, 1, 0.3, 1],
+                        },
+                      }}
+                      className="relative"
+                    >
                       {/* Dòng ngày tháng + cảm xúc + mốc hình thoi căn giữa trục dọc */}
                       <div className="relative flex items-center gap-2 text-xs text-neutral-600 mb-2">
                         <span
@@ -254,7 +267,8 @@ const Timeline = () => {
                           aria-hidden="true"
                         />
                         <time className="font-medium text-neutral-700">
-                          {formatDiaryDate(diary.createdAt)}
+                          {formatDiaryDate(diary.createdAt)} -{" "}
+                          {formatDiaryTime(diary.createdAt)}
                         </time>
                         <span className="text-neutral-300">•</span>
                         <span className="inline-flex items-center gap-1.5 font-medium text-neutral-700">
@@ -283,12 +297,23 @@ const Timeline = () => {
                           setDeletingDiary(diary);
                         }}
                       />
-                    </article>
+                    </motion.article>
                   );
                 })}
               </div>
             </section>
           ))}
+          {hasMore && (
+            <div className="pt-2 flex justify-center">
+              <Button
+                variant="secondary"
+                className="rounded-full"
+                onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+              >
+                Xem thêm nhật ký
+              </Button>
+            </div>
+          )}
         </div>
       )}
     </div>

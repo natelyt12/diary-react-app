@@ -19,6 +19,32 @@ function hasImageNode(node) {
   return node.content.some(hasImageNode);
 }
 
+const WEEKDAY_NAMES = [
+  "Chủ nhật",
+  "Thứ hai",
+  "Thứ ba",
+  "Thứ tư",
+  "Thứ năm",
+  "Thứ sáu",
+  "Thứ bảy",
+];
+
+function getWriteDateInfo(timestamp) {
+  const d = new Date(timestamp);
+  const hours = d.getHours();
+  let period = "Buổi tối";
+  if (hours >= 5 && hours < 12) period = "Buổi sáng";
+  else if (hours >= 12 && hours < 18) period = "Buổi chiều";
+
+  return {
+    day: String(d.getDate()).padStart(2, "0"),
+    monthYear: `Tháng ${d.getMonth() + 1}, ${d.getFullYear()}`,
+    weekday: WEEKDAY_NAMES[d.getDay()],
+    period,
+    timeStr: `${String(hours).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`,
+  };
+}
+
 const Write = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -29,6 +55,7 @@ const Write = () => {
   const [warningMessage, setWarningMessage] = useState("");
   const [content, setContent] = useState(null);
   const [initialContent, setInitialContent] = useState(null);
+  const [diaryTimestamp, setDiaryTimestamp] = useState(() => Date.now());
 
   useEffect(() => {
     if (!editId) return;
@@ -37,8 +64,11 @@ const Write = () => {
       setSelectedMood(diary.mood ?? 0);
       setContent(diary.content ?? null);
       setInitialContent(diary.content ?? null);
+      if (diary.createdAt) setDiaryTimestamp(diary.createdAt);
     });
   }, [editId]);
+
+  const dateInfo = getWriteDateInfo(diaryTimestamp);
 
   const handleUploadDiary = async () => {
     const hasText = Boolean(extractPlainText(content));
@@ -85,6 +115,25 @@ const Write = () => {
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-4 py-4 flex flex-col md:flex-row gap-4">
         <aside className="w-full md:w-72 shrink-0 flex flex-col gap-4">
+          <div className="bg-white rounded-xl p-4 shadow-card">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-neutral-400">
+              {editId ? "Đang chỉnh sửa nhật ký" : "Đang viết nhật ký cho"}
+            </p>
+            <div className="mt-2 flex items-center gap-2.5">
+              <span className="text-4xl font-bold text-neutral-900 leading-none">
+                {dateInfo.day}
+              </span>
+              <div className="flex flex-col justify-center leading-tight">
+                <span className="text-sm font-semibold text-neutral-800">
+                  {dateInfo.monthYear}
+                </span>
+                <span className="text-xs font-light text-neutral-500 mt-0.5">
+                  {dateInfo.weekday} • {dateInfo.period} ({dateInfo.timeStr})
+                </span>
+              </div>
+            </div>
+          </div>
+
           <div className="bg-white rounded-xl p-4 shadow-card">
             <h2 className="text-sm font-semibold text-neutral-900 mb-3">
               Cảm xúc của bạn hiện tại

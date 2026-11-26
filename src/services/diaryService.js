@@ -1,7 +1,7 @@
 import { db } from "../db";
 
 /**
- * Trích xuất văn bản thuần từ cấu trúc JSON của Tiptap để phục vụ tìm kiếm và tóm tắt AI.
+ * Trích xuất văn bản thuần từ cấu trúc JSON của Tiptap.
  * @param {object|null|undefined} node - Node JSON gốc hoặc con của Tiptap.
  * @returns {string}
  */

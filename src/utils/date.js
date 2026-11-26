@@ -19,3 +19,15 @@ export function formatDiaryDate(timestamp) {
   return `${day}/${month}/${year}`;
 }
 
+/**
+ * Định dạng timestamp (ms) thành chuỗi giờ HH:mm.
+ * @param {number} timestamp
+ * @returns {string}
+ */
+export function formatDiaryTime(timestamp) {
+  const date = new Date(timestamp);
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  return `${hours}:${minutes}`;
+}
+
