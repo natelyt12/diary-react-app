@@ -10,9 +10,14 @@ const DiaryEditor = ({ onchange, initialContent = null }) => {
     extensions: [
       StarterKit,
       Image,
-      Placeholder.configure({ placeholder: "Viết nhật ký tại đây..." }),
+      Placeholder.configure({
+        placeholder: ({ node }) =>
+          node.type.name === "heading"
+            ? "Tiêu đề nhật ký..."
+            : "Viết nhật ký tại đây...",
+      }),
     ],
-    content: initialContent || "",
+    content: initialContent || "<h1></h1>",
     editorProps: {
       attributes: {
         class: "tiptap focus:outline-none min-h-[380px]",
@@ -33,7 +38,10 @@ const DiaryEditor = ({ onchange, initialContent = null }) => {
   return (
     <div>
       <Toolbar editor={editor} />
-      <EditorContent className="px-2 font-serif" editor={editor} />
+      <EditorContent
+        className="px-2 font-serif text-neutral-900 dark:text-zinc-100"
+        editor={editor}
+      />
     </div>
   );
 };

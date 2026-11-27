@@ -61,4 +61,11 @@ export const MOOD_LEVELS = [
   },
 ];
 
+export function getMoodByValue(value) {
+  return (
+    MOOD_LEVELS.find((m) => m.value === value) ||
+    MOOD_LEVELS.find((m) => m.value === 0)
+  );
+}
+
 export default MOOD_LEVELS;

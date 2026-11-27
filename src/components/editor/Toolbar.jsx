@@ -122,11 +122,11 @@ const Toolbar = ({ editor }) => {
   ];
 
   return (
-    <div className="flex flex-wrap items-center gap-1 pb-3 mb-4 border-b border-neutral-200">
+    <div className="flex flex-wrap items-center gap-1 pb-3 mb-4 border-b border-neutral-200 dark:border-zinc-800">
       <select
         value={state.heading}
         onChange={handleHeadingChange}
-        className="h-8 px-2 rounded-lg text-sm text-neutral-700 bg-neutral-100 hover:bg-neutral-200 focus:outline-none cursor-pointer"
+        className="h-8 px-2 rounded-lg text-sm text-neutral-700 dark:text-zinc-200 bg-neutral-100 dark:bg-zinc-800 hover:bg-neutral-200 dark:hover:bg-zinc-700 focus:outline-none cursor-pointer"
       >
         <option value="paragraph">Văn bản thường</option>
         <option value="h1">Tiêu đề 1</option>
@@ -134,7 +134,7 @@ const Toolbar = ({ editor }) => {
         <option value="h3">Tiêu đề 3</option>
       </select>
 
-      <div className="w-px h-5 bg-neutral-200 mx-1" />
+      <div className="w-px h-5 bg-neutral-200 dark:bg-zinc-800 mx-1" />
 
       <input
         ref={fileInputRef}
@@ -146,7 +146,12 @@ const Toolbar = ({ editor }) => {
 
       {tools.map((item, index) => {
         if (item.divider) {
-          return <div key={index} className="w-px h-5 bg-neutral-200 mx-1" />;
+          return (
+            <div
+              key={index}
+              className="w-px h-5 bg-neutral-200 dark:bg-zinc-800 mx-1"
+            />
+          );
         }
 
         return (
@@ -158,8 +163,8 @@ const Toolbar = ({ editor }) => {
             onClick={item.onClick}
             className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed ${
               item.active
-                ? "bg-neutral-800 text-white"
-                : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950"
+                ? "bg-neutral-800 dark:bg-zinc-100 text-white dark:text-zinc-900"
+                : "text-neutral-600 dark:text-zinc-400 hover:bg-neutral-100 dark:hover:bg-zinc-800 hover:text-neutral-950 dark:hover:text-white"
             }`}
           >
             {item.icon}
@@ -167,13 +172,13 @@ const Toolbar = ({ editor }) => {
         );
       })}
 
-      <div className="w-px h-5 bg-neutral-200 mx-1" />
+      <div className="w-px h-5 bg-neutral-200 dark:bg-zinc-800 mx-1" />
 
       <button
         type="button"
         title="Chèn ảnh"
         onClick={() => fileInputRef.current?.click()}
-        className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950"
+        className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer text-neutral-600 dark:text-zinc-400 hover:bg-neutral-100 dark:hover:bg-zinc-800 hover:text-neutral-950 dark:hover:text-white"
       >
         <ImageIcon size={18} />
       </button>

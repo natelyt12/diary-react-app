@@ -10,11 +10,9 @@ import {
 import Button from "../interface/Button";
 import DiarySheet from "../interface/DiarySheet";
 import DiaryViewer from "../editor/DiaryViewer";
-import { MOOD_LEVELS } from "../../constants/moodLevels";
+import { getMoodByValue } from "../../constants/moodLevels";
 import { getDiariesByDateRange } from "../../services/diaryService";
-import { formatDiaryDate } from "../../utils/date";
-
-const MOOD_MAP = Object.fromEntries(MOOD_LEVELS.map((m) => [m.value, m]));
+import { formatDiaryDate, toDateKey } from "../../utils/date";
 
 const DAY_PERIODS = [
   { label: "Sáng", startMin: 0, endMin: 12 * 60 },
@@ -94,13 +92,6 @@ function getTimeInfo(now) {
   };
 }
 
-function toDateKey(date) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
-
 function buildHeatmapMonths(year, quarterStart, diaries) {
   // Gom nhật ký theo ngày YYYY-MM-DD (nếu 1 ngày nhiều bài sẽ lấy bài mới nhất)
   const diaryByDate = {};
@@ -120,7 +111,7 @@ function buildHeatmapMonths(year, quarterStart, diaries) {
       const dateObj = new Date(year, monthIndex, d);
       const key = toDateKey(dateObj);
       const diary = diaryByDate[key] || null;
-      const mood = diary ? MOOD_MAP[diary.mood] || MOOD_MAP[0] : null;
+      const mood = diary ? getMoodByValue(diary.mood) : null;
       const isSunday = dateObj.getDay() === 0;
 
       cells.push({
@@ -138,10 +129,12 @@ function buildHeatmapMonths(year, quarterStart, diaries) {
 
 const ProgressBar = ({ label, percent }) => (
   <div className="flex flex-col gap-1">
-    <span className="text-[11px] text-neutral-500 text-center">{label}</span>
-    <div className="h-1.5 w-full rounded-full bg-neutral-100 overflow-hidden">
+    <span className="text-[11px] text-neutral-500 dark:text-zinc-400 text-center">
+      {label}
+    </span>
+    <div className="h-1.5 w-full rounded-full bg-neutral-100 dark:bg-zinc-800 overflow-hidden">
       <div
-        className="h-full rounded-full bg-neutral-900"
+        className="h-full rounded-full bg-neutral-900 dark:bg-zinc-100"
         style={{ width: `${percent}%` }}
       />
     </div>
@@ -160,67 +153,74 @@ const Sidebar = () => {
     return () => clearInterval(timer);
   }, []);
 
-  const {
-    year,
-    quarterStart,
-    yearPercent,
-    monthProgress,
-    dateStr,
-    hourStr,
-    minuteStr,
-    secondStr,
-    periodLabel,
-    dayProgress,
-    greeting,
-  } = getTimeInfo(now);
+  const timeInfo = getTimeInfo(now);
 
   const quarterDiaries =
     useLiveQuery(
       () =>
         getDiariesByDateRange(
-          new Date(year, quarterStart, 1).getTime(),
-          new Date(year, quarterStart + 3, 0, 23, 59, 59, 999).getTime(),
+          new Date(timeInfo.year, timeInfo.quarterStart, 1).getTime(),
+          new Date(
+            timeInfo.year,
+            timeInfo.quarterStart + 3,
+            0,
+            23,
+            59,
+            59,
+            999,
+          ).getTime(),
         ),
-      [year, quarterStart],
+      [timeInfo.year, timeInfo.quarterStart],
     ) || [];
 
-  const heatmapMonths = buildHeatmapMonths(year, quarterStart, quarterDiaries);
+  const heatmapMonths = buildHeatmapMonths(
+    timeInfo.year,
+    timeInfo.quarterStart,
+    quarterDiaries,
+  );
 
   return (
     <aside className="w-full md:flex-1 md:min-w-75 md:my-6 md:sticky md:top-6 md:self-start md:z-10 flex flex-col gap-3">
       {/* Lời chào */}
-      <div className="bg-white rounded-2xl p-4 shadow-card flex items-center gap-3.5">
-        <div className="w-12 h-12 rounded-full bg-neutral-200 shrink-0" />
+      <div className="bg-white dark:bg-zinc-900 rounded-2xl p-4 shadow-card flex items-center gap-3.5">
+        <div className="w-12 h-12 rounded-full bg-neutral-200 dark:bg-zinc-800 shrink-0" />
         <div className="min-w-0">
-          <h2 className="text-base font-semibold text-neutral-900 truncate">
-            {greeting}, User
+          <h2 className="text-base font-semibold text-neutral-900 dark:text-white truncate">
+            {timeInfo.greeting}, User
           </h2>
-          <p className="text-xs text-neutral-500 truncate">
+          <p className="text-xs text-neutral-500 dark:text-zinc-400 truncate">
             Hôm nay có tâm sự điều gì mới mẻ không?
           </p>
         </div>
       </div>
 
       {/* Thanh tìm kiếm */}
-      <div className="bg-white rounded-full px-4 py-2.5 shadow-card flex items-center gap-2.5">
-        <MagnifyingGlass size={18} className="text-neutral-400 shrink-0" />
+      <div className="bg-white dark:bg-zinc-900 rounded-full px-4 py-2.5 shadow-card flex items-center gap-2.5">
+        <MagnifyingGlass
+          size={18}
+          className="text-neutral-400 dark:text-zinc-500 shrink-0"
+        />
         <input
           type="text"
           placeholder="Tìm kiếm nhật ký của bạn..."
-          className="w-full bg-transparent text-sm text-neutral-800 placeholder:text-neutral-400 placeholder:italic focus:outline-none"
+          className="w-full bg-transparent text-sm text-neutral-800 dark:text-white placeholder:text-neutral-400 dark:placeholder:text-zinc-500 placeholder:italic focus:outline-none"
         />
       </div>
 
       {/* Khung thống kê & biểu đồ cảm xúc */}
-      <div className="bg-white rounded-2xl p-4 shadow-card flex flex-col gap-4">
+      <div className="bg-white dark:bg-zinc-900 rounded-2xl p-4 shadow-card flex flex-col gap-4">
         {/* Tiến độ năm */}
         <section className="flex flex-col gap-2">
           <div className="flex items-center justify-between text-sm">
-            <span className="font-semibold text-neutral-900">Năm {year}</span>
-            <span className="text-neutral-500">{yearPercent}%</span>
+            <span className="font-semibold text-neutral-900 dark:text-white">
+              Năm {timeInfo.year}
+            </span>
+            <span className="text-neutral-500 dark:text-zinc-400">
+              {timeInfo.yearPercent}%
+            </span>
           </div>
           <div className="grid grid-cols-3 gap-2">
-            {monthProgress.map((item) => (
+            {timeInfo.monthProgress.map((item) => (
               <ProgressBar
                 key={item.label}
                 label={item.label}
@@ -235,7 +235,7 @@ const Sidebar = () => {
           <div className="grid grid-cols-3 gap-3">
             {heatmapMonths.map(({ monthIndex, cells }) => (
               <div key={monthIndex} className="flex flex-col gap-1">
-                <div className="grid grid-cols-7 gap-0.5 text-[6.5px] leading-none tracking-tighter text-neutral-400 text-center">
+                <div className="grid grid-cols-7 gap-0.5 text-[6.5px] leading-none tracking-tighter text-neutral-400 dark:text-zinc-500 text-center">
                   {WEEK_DAYS.map((day) => (
                     <span key={day}>{day}</span>
                   ))}
@@ -246,21 +246,23 @@ const Sidebar = () => {
                       return <span key={cellIdx} className="aspect-square" />;
                     }
                     const fallbackBg = cell.isSunday
-                      ? "bg-neutral-300"
-                      : "bg-neutral-200";
+                      ? "bg-neutral-300 dark:bg-zinc-700"
+                      : "bg-neutral-200 dark:bg-zinc-800";
                     return (
                       <button
                         key={cell.key}
                         type="button"
-                        onClick={() => cell.diary && setSelectedDiary(cell.diary)}
+                        onClick={() =>
+                          cell.diary && setSelectedDiary(cell.diary)
+                        }
                         style={
                           cell.mood
                             ? { backgroundColor: cell.mood.hex }
                             : undefined
                         }
-                        className={`relative group aspect-square rounded-[2px] ${
+                        className={`relative group aspect-square rounded-xs ${
                           cell.mood
-                            ? "cursor-pointer hover:ring-1 hover:ring-neutral-700"
+                            ? "cursor-pointer hover:ring-1 hover:ring-neutral-700 dark:hover:ring-zinc-300"
                             : `${fallbackBg} cursor-default`
                         }`}
                       >
@@ -289,17 +291,16 @@ const Sidebar = () => {
         {/* Tiến độ ngày */}
         <section className="flex flex-col gap-2">
           <div className="flex items-center justify-between text-sm">
-            <span className="font-semibold text-neutral-900">{dateStr}</span>
-            <span className="font-semibold text-neutral-900 tabular-nums">
-              {hourStr}
-              <span className="animate-blink">:</span>
-              {minuteStr}
-              <span className="animate-blink">:</span>
-              {secondStr} {periodLabel}
+            <span className="font-semibold text-neutral-900 dark:text-white">
+              {timeInfo.dateStr}
+            </span>
+            <span className="font-semibold text-neutral-900 dark:text-white tabular-nums">
+              {timeInfo.hourStr}:{timeInfo.minuteStr}:{timeInfo.secondStr}{" "}
+              {timeInfo.periodLabel}
             </span>
           </div>
           <div className="grid grid-cols-3 gap-2">
-            {dayProgress.map((item) => (
+            {timeInfo.dayProgress.map((item) => (
               <ProgressBar
                 key={item.label}
                 label={item.label}
@@ -310,14 +311,14 @@ const Sidebar = () => {
         </section>
 
         {/* Trích dẫn */}
-        <p className="text-[11px] italic text-neutral-500 text-center leading-relaxed px-2">
+        <p className="text-[11px] italic text-neutral-500 dark:text-zinc-400 text-center leading-relaxed px-2">
           Không cần mỗi ngày đều trở nên phi thường. Chỉ cần đừng để bản thân
           ngừng khám phá những điều bình thường
         </p>
       </div>
 
       {/* Nhóm nút thao tác */}
-      <div className="bg-white rounded-2xl p-4 shadow-card flex flex-col gap-2">
+      <div className="bg-white dark:bg-zinc-900 rounded-2xl p-4 shadow-card flex flex-col gap-2">
         <Button
           icon={<PencilSimple size={16} />}
           onClick={() => navigate("/write")}
@@ -350,17 +351,15 @@ const Sidebar = () => {
           selectedDiary ? (
             <span className="inline-flex items-center gap-2 text-sm">
               <span>{formatDiaryDate(selectedDiary.createdAt)}</span>
-              <span className="text-neutral-300">•</span>
-              <span className="inline-flex items-center gap-1.5 font-medium text-neutral-700">
+              <span className="text-neutral-300 dark:text-zinc-600">•</span>
+              <span className="inline-flex items-center gap-1.5 font-medium text-neutral-700 dark:text-zinc-200">
                 <span
                   className="w-2.5 h-2.5 rounded-full shrink-0"
                   style={{
-                    backgroundColor: (
-                      MOOD_MAP[selectedDiary.mood] || MOOD_MAP[0]
-                    ).hex,
+                    backgroundColor: getMoodByValue(selectedDiary.mood).hex,
                   }}
                 />
-                {(MOOD_MAP[selectedDiary.mood] || MOOD_MAP[0]).label}
+                {getMoodByValue(selectedDiary.mood).label}
               </span>
             </span>
           ) : (

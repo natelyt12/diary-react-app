@@ -2,18 +2,16 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { X, Copy, Check, DownloadSimple } from "@phosphor-icons/react";
 import Button from "../components/interface/Button";
-import { MOOD_LEVELS } from "../constants/moodLevels";
+import { getMoodByValue } from "../constants/moodLevels";
 import {
   extractPlainText,
   getDiariesByDateRange,
 } from "../services/diaryService";
-import { formatDiaryDate, getTodayKey } from "../utils/date";
-
-const MOOD_MAP = Object.fromEntries(MOOD_LEVELS.map((m) => [m.value, m]));
+import { formatDiaryDate, toDateKey } from "../utils/date";
 
 const Summary = () => {
   const navigate = useNavigate();
-  const today = getTodayKey();
+  const today = toDateKey();
   const [startDate, setStartDate] = useState(`${today.slice(0, 8)}01`);
   const [endDate, setEndDate] = useState(today);
   const [report, setReport] = useState("");
@@ -43,7 +41,7 @@ const Summary = () => {
     const formatted = diaries
       .map((diary) => {
         const dateLabel = formatDiaryDate(diary.createdAt);
-        const moodLabel = MOOD_MAP[diary.mood]?.label ?? "Không có";
+        const moodLabel = getMoodByValue(diary.mood).label;
         const text =
           diary.plainText ||
           extractPlainText(diary.content) ||
@@ -87,10 +85,10 @@ const Summary = () => {
   };
 
   return (
-    <div className="min-h-dvh flex flex-col bg-neutral-50">
-      <header className="bg-white border-b border-neutral-200">
+    <div className="min-h-dvh flex flex-col bg-neutral-50 dark:bg-zinc-950 text-neutral-900 dark:text-white">
+      <header className="bg-white dark:bg-zinc-900 border-b border-neutral-200 dark:border-zinc-800">
         <div className="max-w-7xl w-full mx-auto flex items-center justify-between px-6 h-16">
-          <h1 className="text-base font-semibold text-neutral-900">
+          <h1 className="text-base font-semibold text-neutral-900 dark:text-white">
             Trích xuất nhật ký
           </h1>
           <Button
@@ -104,11 +102,11 @@ const Summary = () => {
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row gap-4">
         <aside className="w-full md:w-72 shrink-0 flex flex-col gap-4">
-          <div className="bg-white rounded-xl p-5 shadow-card">
-            <h2 className="text-sm font-semibold text-neutral-900 mb-2">
+          <div className="bg-white dark:bg-zinc-900 rounded-xl p-5 shadow-card">
+            <h2 className="text-sm font-semibold text-neutral-900 dark:text-white mb-2">
               Tính năng này để làm gì?
             </h2>
-            <p className="text-xs text-neutral-600 leading-relaxed">
+            <p className="text-xs text-neutral-600 dark:text-zinc-400 leading-relaxed">
               Gom toàn bộ nhật ký trong khoảng thời gian bạn chọn thành một đoạn
               văn bản gọn gàng kèm ngày tháng và cảm xúc. Bạn có thể dùng để
               nhìn lại chặng đường đã qua, sao lưu nhanh, hoặc dán vào AI
@@ -116,33 +114,33 @@ const Summary = () => {
             </p>
           </div>
 
-          <div className="bg-white rounded-xl p-5 shadow-card">
-            <h2 className="text-sm font-semibold text-neutral-900 mb-3">
+          <div className="bg-white dark:bg-zinc-900 rounded-xl p-5 shadow-card">
+            <h2 className="text-sm font-semibold text-neutral-900 dark:text-white mb-3">
               Phạm vi thời gian
             </h2>
 
             <div className="flex flex-col gap-3 mb-4">
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-medium text-neutral-500">
+                <label className="text-xs font-medium text-neutral-500 dark:text-zinc-400">
                   Từ ngày
                 </label>
                 <input
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm text-neutral-700 outline-none focus:border-neutral-400 transition-colors"
+                  className="w-full border border-neutral-200 dark:border-zinc-800 bg-transparent rounded-lg px-3 py-2 text-sm text-neutral-700 dark:text-zinc-200 outline-none focus:border-neutral-400 dark:focus:border-zinc-600 transition-colors"
                 />
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-medium text-neutral-500">
+                <label className="text-xs font-medium text-neutral-500 dark:text-zinc-400">
                   Đến ngày
                 </label>
                 <input
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm text-neutral-700 outline-none focus:border-neutral-400 transition-colors"
+                  className="w-full border border-neutral-200 dark:border-zinc-800 bg-transparent rounded-lg px-3 py-2 text-sm text-neutral-700 dark:text-zinc-200 outline-none focus:border-neutral-400 dark:focus:border-zinc-600 transition-colors"
                 />
               </div>
             </div>
@@ -177,32 +175,26 @@ const Summary = () => {
           </div>
         </aside>
 
-        <section className="flex-1 bg-white rounded-xl p-5 shadow-card min-h-105 flex flex-col">
-          <h2 className="text-sm font-semibold text-neutral-900 mb-4">
-            Nội dung trích xuất
-          </h2>
-
-          <div className="flex-1 bg-neutral-50 rounded-xl p-3 max-h-[calc(100dvh-13rem)] min-h-80 overflow-y-auto">
-            {report ? (
-              <pre className="whitespace-pre-wrap font-mono text-sm text-neutral-700 leading-6">
-                {report}
-              </pre>
-            ) : (
-              <div className="h-full min-h-80 flex items-center justify-center text-center">
-                <p className="text-neutral-400 text-sm">
-                  {isEmptyResult ? (
-                    "Không có nhật ký nào trong khoảng thời gian đã chọn."
-                  ) : (
-                    <>
-                      Chọn khoảng thời gian và nhấn
-                      <br />
-                      &ldquo;Trích xuất&rdquo; để xem nội dung nhật ký.
-                    </>
-                  )}
-                </p>
-              </div>
-            )}
-          </div>
+        <section className="flex-1 bg-white dark:bg-zinc-900 rounded-xl p-5 shadow-card min-h-105 max-h-[calc(100dvh-8rem)] overflow-y-auto flex flex-col">
+          {report ? (
+            <pre className="whitespace-pre-wrap font-mono text-sm text-neutral-700 dark:text-zinc-300 leading-6">
+              {report}
+            </pre>
+          ) : (
+            <div className="flex-1 flex items-center justify-center text-center">
+              <p className="text-neutral-400 dark:text-zinc-500 text-sm">
+                {isEmptyResult ? (
+                  "Không có nhật ký nào trong khoảng thời gian đã chọn."
+                ) : (
+                  <>
+                    Chọn khoảng thời gian và nhấn
+                    <br />
+                    Trích xuất để xem nội dung nhật ký.
+                  </>
+                )}
+              </p>
+            </div>
+          )}
         </section>
       </main>
     </div>

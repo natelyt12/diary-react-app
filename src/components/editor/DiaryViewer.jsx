@@ -27,7 +27,7 @@ const DiaryViewer = ({ content }) => {
 
   if (!editor) return null;
 
-  return <EditorContent className="font-serif text-neutral-800" editor={editor} />;
+  return <EditorContent className="font-serif text-neutral-800 dark:text-zinc-100" editor={editor} />;
 };
 
 export default DiaryViewer;

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { motion } from "motion/react";
@@ -12,13 +12,13 @@ import Button from "../interface/Button";
 import DiarySheet from "../interface/DiarySheet";
 import Popup from "../interface/Popup";
 import DiaryViewer from "../editor/DiaryViewer";
-import { MOOD_LEVELS } from "../../constants/moodLevels";
+import { getMoodByValue } from "../../constants/moodLevels";
 import { deleteDiary, getAllDiaries } from "../../services/diaryService";
 import { formatDiaryDate, formatDiaryTime } from "../../utils/date";
 
-const MOOD_MAP = Object.fromEntries(MOOD_LEVELS.map((m) => [m.value, m]));
 const PREVIEW_CHAR_LIMIT = 450;
 const PAGE_SIZE = 10;
+let hasPlayedEnterAnimation = false;
 
 function groupDiariesByMonth(diaries) {
   const groups = [];
@@ -51,7 +51,7 @@ const DiaryCard = ({
   return (
     <div
       onClick={onView}
-      className="bg-white rounded-2xl p-5 shadow-card flex items-start gap-4 text-left transition-all hover:ring-1 hover:ring-neutral-300 cursor-pointer"
+      className="bg-white dark:bg-zinc-900 rounded-2xl p-5 shadow-card flex items-start gap-4 text-left transition-all hover:ring-1 hover:ring-neutral-300 dark:hover:ring-zinc-700 cursor-pointer"
     >
       <div className="flex-1 min-w-0">
         <div className={`relative ${isLong ? "max-h-72 overflow-hidden" : ""}`}>
@@ -59,14 +59,14 @@ const DiaryCard = ({
 
           {isLong && (
             <div
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-white to-transparent"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-white dark:from-zinc-900 to-transparent"
               aria-hidden="true"
             />
           )}
         </div>
 
         {isLong && (
-          <span className="inline-block mt-2 text-xs font-medium text-neutral-400">
+          <span className="inline-block mt-2 text-xs font-medium text-neutral-400 dark:text-zinc-500">
             Nhấn để xem toàn bộ
           </span>
         )}
@@ -81,7 +81,7 @@ const DiaryCard = ({
           onClick={onEdit}
           aria-label="Chỉnh sửa nhật ký"
           title="Chỉnh sửa"
-          className="w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-600 hover:text-neutral-900 flex items-center justify-center transition-colors cursor-pointer"
+          className="w-8 h-8 rounded-full bg-neutral-100 dark:bg-zinc-800 hover:bg-neutral-200 dark:hover:bg-zinc-700 text-neutral-600 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
         >
           <PencilSimple size={15} />
         </button>
@@ -92,17 +92,17 @@ const DiaryCard = ({
             onClick={onToggleMenu}
             aria-label="Tùy chọn"
             title="Tùy chọn"
-            className="w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-600 hover:text-neutral-900 flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full bg-neutral-100 dark:bg-zinc-800 hover:bg-neutral-200 dark:hover:bg-zinc-700 text-neutral-600 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
           >
             <DotsThree size={18} weight="bold" />
           </button>
 
           {isMenuOpen && (
-            <div className="absolute right-0 mt-1.5 w-36 bg-white rounded-xl shadow-card border border-neutral-100 z-20">
+            <div className="absolute right-0 mt-1.5 w-36 bg-white dark:bg-zinc-900 rounded-xl shadow-card border border-neutral-100 dark:border-zinc-800 z-20">
               <button
                 type="button"
                 onClick={onRequestDelete}
-                className="w-full px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2 cursor-pointer"
+                className="w-full px-3 py-2 text-left text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 flex items-center gap-2 cursor-pointer"
               >
                 <Trash size={15} />
                 <span>Xóa nhật ký</span>
@@ -122,13 +122,18 @@ const Timeline = () => {
   const [openMenuId, setOpenMenuId] = useState(null);
   const [viewingDiary, setViewingDiary] = useState(null);
   const [deletingDiary, setDeletingDiary] = useState(null);
+  const [shouldAnimate] = useState(() => !hasPlayedEnterAnimation);
+
+  useEffect(() => {
+    if (diaries?.length > 0) {
+      hasPlayedEnterAnimation = true;
+    }
+  }, [diaries]);
 
   const visibleDiaries = diaries ? diaries.slice(0, visibleCount) : [];
   const hasMore = diaries ? visibleCount < diaries.length : false;
 
-  const viewingMood = viewingDiary
-    ? MOOD_MAP[viewingDiary.mood] || MOOD_MAP[0]
-    : null;
+  const viewingMood = viewingDiary ? getMoodByValue(viewingDiary.mood) : null;
 
   const handleConfirmDelete = async () => {
     if (!deletingDiary) return;
@@ -148,8 +153,8 @@ const Timeline = () => {
           viewingDiary ? (
             <span className="inline-flex items-center gap-2 text-sm">
               <span>{formatDiaryDate(viewingDiary.createdAt)}</span>
-              <span className="text-neutral-300">•</span>
-              <span className="inline-flex items-center gap-1.5 font-medium text-neutral-700">
+              <span className="text-neutral-300 dark:text-zinc-600">•</span>
+              <span className="inline-flex items-center gap-1.5 font-medium text-neutral-700 dark:text-zinc-200">
                 <span
                   className="w-2.5 h-2.5 rounded-full shrink-0"
                   style={{ backgroundColor: viewingMood?.hex }}
@@ -188,9 +193,9 @@ const Timeline = () => {
         onClose={() => setDeletingDiary(null)}
         title="Xóa nhật ký"
       >
-        <p className="text-sm text-neutral-600">
+        <p className="text-sm text-neutral-600 dark:text-zinc-400">
           Bạn có chắc muốn xóa nhật ký ngày{" "}
-          <span className="font-medium text-neutral-900">
+          <span className="font-medium text-neutral-900 dark:text-white">
             {deletingDiary ? formatDiaryDate(deletingDiary.createdAt) : ""}
           </span>
           ? Hành động này không thể hoàn tác.
@@ -206,14 +211,14 @@ const Timeline = () => {
       </Popup>
 
       {!diaries ? null : diaries.length === 0 ? (
-        <div className="bg-white rounded-2xl p-10 shadow-card flex flex-col items-center justify-center text-center min-h-80">
-          <div className="w-12 h-12 rounded-full bg-neutral-100 flex items-center justify-center text-neutral-400 mb-3">
+        <div className="bg-white dark:bg-zinc-900 rounded-2xl p-10 shadow-card flex flex-col items-center justify-center text-center min-h-80">
+          <div className="w-12 h-12 rounded-full bg-neutral-100 dark:bg-zinc-800 flex items-center justify-center text-neutral-400 dark:text-zinc-500 mb-3">
             <BookOpenText size={24} />
           </div>
-          <h2 className="text-base font-semibold text-neutral-900 mb-1">
+          <h2 className="text-base font-semibold text-neutral-900 dark:text-white mb-1">
             Chưa có nhật ký nào
           </h2>
-          <p className="text-sm text-neutral-500 mb-5 max-w-xs">
+          <p className="text-sm text-neutral-500 dark:text-zinc-400 mb-5 max-w-xs">
             Hãy bắt đầu ghi lại cảm xúc và câu chuyện của bạn hôm nay.
           </p>
           <Button
@@ -224,32 +229,32 @@ const Timeline = () => {
           </Button>
         </div>
       ) : (
-        <div className="relative pl-6 space-y-8 before:content-[''] before:absolute before:left-1.5 before:-translate-x-1/2 before:top-2.5 before:bottom-2 before:w-px before:bg-neutral-300">
+        <div className="relative pl-6 space-y-8 before:content-[''] before:absolute before:left-1.5 before:-translate-x-1/2 before:top-2.5 before:bottom-2 before:w-px before:bg-neutral-300 dark:before:bg-zinc-700">
           {groupDiariesByMonth(visibleDiaries).map((group) => (
             <section key={group.key} className="space-y-6">
               {/* Checkpoint lớn theo tháng */}
               <div className="relative flex items-baseline gap-2">
                 <span
-                  className="absolute -left-4.5 -translate-x-1/2 top-1/2 -translate-y-1/2 w-4 h-4 rotate-45 bg-white border-2 border-neutral-600"
+                  className="absolute -left-4.5 -translate-x-1/2 top-1/2 -translate-y-1/2 w-4 h-4 rotate-45 bg-white dark:bg-zinc-900 border-2 border-neutral-600 dark:border-zinc-400"
                   aria-hidden="true"
                 />
-                <h2 className="text-base font-bold text-neutral-900">
+                <h2 className="text-base font-bold text-neutral-900 dark:text-white">
                   Tháng {group.month}
                 </h2>
-                <span className="text-xs font-medium text-neutral-400">
+                <span className="text-xs font-medium text-neutral-400 dark:text-zinc-500">
                   {group.year}
                 </span>
               </div>
 
               <div className="space-y-6">
                 {group.items.map((diary, itemIdx) => {
-                  const mood = MOOD_MAP[diary.mood] || MOOD_MAP[0];
+                  const mood = getMoodByValue(diary.mood);
                   const isMenuOpen = openMenuId === diary.id;
 
                   return (
                     <motion.article
                       key={diary.id}
-                      initial={{ y: "100dvh" }}
+                      initial={shouldAnimate ? { y: "100dvh" } : false}
                       animate={{
                         y: 0,
                         transition: {
@@ -261,17 +266,19 @@ const Timeline = () => {
                       className="relative"
                     >
                       {/* Dòng ngày tháng + cảm xúc + mốc hình thoi căn giữa trục dọc */}
-                      <div className="relative flex items-center gap-2 text-xs text-neutral-600 mb-2">
+                      <div className="relative flex items-center gap-2 text-xs text-neutral-600 dark:text-zinc-400 mb-2">
                         <span
-                          className="absolute -left-4.5 -translate-x-1/2 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rotate-45 bg-white border-[1.5px] border-neutral-500"
+                          className="absolute -left-4.5 -translate-x-1/2 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rotate-45 bg-white dark:bg-zinc-900 border-[1.5px] border-neutral-500 dark:border-zinc-400"
                           aria-hidden="true"
                         />
-                        <time className="font-medium text-neutral-700">
+                        <time className="font-medium text-neutral-700 dark:text-zinc-300">
                           {formatDiaryDate(diary.createdAt)} -{" "}
                           {formatDiaryTime(diary.createdAt)}
                         </time>
-                        <span className="text-neutral-300">•</span>
-                        <span className="inline-flex items-center gap-1.5 font-medium text-neutral-700">
+                        <span className="text-neutral-300 dark:text-zinc-600">
+                          •
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 font-medium text-neutral-700 dark:text-zinc-300">
                           <span
                             className="w-2 h-2 rounded-full shrink-0"
                             style={{ backgroundColor: mood.hex }}

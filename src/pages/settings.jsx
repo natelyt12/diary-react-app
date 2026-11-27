@@ -1,162 +1,49 @@
-
-import { useState } from "react";
-
+import { useNavigate } from "react-router-dom";
+import Button from "../components/interface/Button";
+import Toggle from "../components/interface/Toggle";
+import { X } from "@phosphor-icons/react";
+import { useSettings } from "../context/SettingContext";
 const Settings = () => {
-  const [darkMode, setDarkMode] = useState(false);
-  const [notifications, setNotifications] = useState(true);
-  const [privateDiary, setPrivateDiary] = useState(true);
-
-  const [profile, setProfile] = useState({
-    name: "My Diary",
-    email: "user@example.com",
-  });
-
-  const handleChange = (e) => {
-    setProfile({
-      ...profile,
-      [e.target.name]: e.target.value,
-    });
-  };
-
+  const navigate = useNavigate();
+  const { theme, setTheme } = useSettings();
   return (
-    <div className="min-h-screen bg-neutral-50 p-8">
-      <div className="mx-auto max-w-4xl">
-
-            
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-neutral-800">
-            Settings
+    <div className="min-h-dvh flex flex-col bg-neutral-50 dark:bg-zinc-950 text-neutral-900 dark:text-white">
+      <header className="bg-white dark:bg-zinc-900 border-b border-neutral-200 dark:border-zinc-800">
+        <div className="max-w-3xl w-full mx-auto flex items-center justify-between px-6 h-16">
+          <h1 className="text-base font-semibold text-neutral-900 dark:text-white">
+            Cài đặt ứng dụng
           </h1>
-          <p className="mt-2 text-neutral-500">
-            Manage your account and personalize your diary.
-          </p>
+          <Button
+            variant="ghost"
+            icon={<X size={20} />}
+            onClick={() => navigate("/")}
+            aria-label="Đóng"
+          />
         </div>
+      </header>
 
-       
-        <section className="mb-6 rounded-2xl bg-white p-6 shadow-sm">
-          <h2 className="mb-5 text-xl font-semibold">
-            Profile Settings
-          </h2>
-
-          <div className="space-y-4">
+      <main className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-4 py-4 flex flex-col md:flex-row gap-4">
+        <section className="flex-1 min-h-105">
+          <div className="shadow-card px-4 py-3.5 bg-white dark:bg-zinc-900 rounded-xl flex items-center justify-between gap-4">
             <div>
-              <label className="mb-2 block text-sm font-medium">
-                Display Name
+              <label
+                htmlFor="theme_switcher"
+                className="text-sm font-medium text-neutral-900 dark:text-white cursor-pointer"
+              >
+                Giao diện tối
               </label>
-              <input
-                name="name"
-                value={profile.name}
-                onChange={handleChange}
-                className="w-full rounded-lg border p-3 outline-none focus:border-blue-500"
-              />
-            </div>
-
-            <div>
-              <label className="mb-2 block text-sm font-medium">
-                Email Address
-              </label>
-              <input
-                name="email"
-                type="email"
-                value={profile.email}
-                onChange={handleChange}
-                className="w-full rounded-lg border p-3 outline-none focus:border-blue-500"
-              />
-            </div>
-          </div>
-        </section>
-
-        
-        <section className="mb-6 rounded-2xl bg-white p-6 shadow-sm">
-          <h2 className="mb-5 text-xl font-semibold">
-            Appearance
-          </h2>
-
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="font-medium">Dark Mode</p>
-              <p className="text-sm text-neutral-500">
-                Switch to a darker interface.
+              <p className="text-xs text-neutral-500 dark:text-zinc-400 mt-0.5">
+                Giảm độ chói khi sử dụng vào ban đêm
               </p>
             </div>
-
-            <input
-              type="checkbox"
-              checked={darkMode}
-              onChange={(e) => setDarkMode(e.target.checked)}
-              className="h-5 w-5 accent-blue-600"
+            <Toggle
+              id="theme_switcher"
+              checked={theme === "dark"}
+              onChange={(e) => setTheme(e.target.checked ? "dark" : "light")}
             />
           </div>
         </section>
-
-        
-        <section className="mb-6 rounded-2xl bg-white p-6 shadow-sm">
-          <h2 className="mb-5 text-xl font-semibold">
-            Privacy
-          </h2>
-
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="font-medium">Private Diary</p>
-              <p className="text-sm text-neutral-500">
-                Keep your diary entries private.
-              </p>
-            </div>
-
-            <input
-              type="checkbox"
-              checked={privateDiary}
-              onChange={(e) => setPrivateDiary(e.target.checked)}
-              className="h-5 w-5 accent-blue-600"
-            />
-          </div>
-        </section>
-
-        
-        <section className="mb-6 rounded-2xl bg-white p-6 shadow-sm">
-          <h2 className="mb-5 text-xl font-semibold">
-            Notifications
-          </h2>
-
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="font-medium">Daily Reminder</p>
-              <p className="text-sm text-neutral-500">
-                Remind me to write my diary every day.
-              </p>
-            </div>
-
-            <input
-              type="checkbox"
-              checked={notifications}
-              onChange={(e) => setNotifications(e.target.checked)}
-              className="h-5 w-5 accent-blue-600"
-            />
-          </div>
-        </section>
-
-        
-        <section className="mb-6 rounded-2xl bg-white p-6 shadow-sm">
-          <h2 className="mb-5 text-xl font-semibold">
-            Account
-          </h2>
-
-          <button className="rounded-lg border border-red-200 px-5 py-2 text-red-500 transition hover:bg-red-50">
-            Log Out
-          </button>
-        </section>
-
-        
-        <div className="flex justify-end">
-          <button
-            onClick={() => alert("Settings saved successfully!")}
-            className="rounded-xl bg-blue-600 px-8 py-3 font-medium text-white transition hover:bg-blue-700"
-          >
-            Save Changes
-          </button>
-        </div>
-
-      </div>
+      </main>
     </div>
   );
 };

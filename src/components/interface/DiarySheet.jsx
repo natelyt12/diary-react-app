@@ -4,10 +4,10 @@ import { X } from "@phosphor-icons/react";
 import Button from "./Button";
 
 const PAPER_LAYERS = [
-  { className: "bg-neutral-400 -rotate-[3.5deg]", delay: 0 },
-  { className: "bg-neutral-300 rotate-[2.8deg]", delay: 0.05 },
-  { className: "bg-neutral-200 -rotate-[1.8deg]", delay: 0.1 },
-  { className: "bg-neutral-100 rotate-[1deg]", delay: 0.15 },
+  { className: "bg-neutral-400 dark:bg-black -rotate-[3.5deg]", delay: 0 },
+  { className: "bg-neutral-300 dark:bg-zinc-950 rotate-[2.8deg]", delay: 0.05 },
+  { className: "bg-neutral-200 dark:bg-[#111114] -rotate-[1.8deg]", delay: 0.1 },
+  { className: "bg-neutral-100 dark:bg-[#151518] rotate-[1deg]", delay: 0.15 },
 ];
 
 /**
@@ -76,10 +76,10 @@ const DiarySheet = ({
                     ease: [0.16, 1, 0.3, 1],
                   },
                 }}
-                className={`relative pointer-events-auto w-full ${maxWidth} h-dvh bg-white shadow-card flex flex-col`}
+                className={`relative pointer-events-auto w-full ${maxWidth} h-dvh bg-white dark:bg-zinc-900 shadow-card flex flex-col`}
               >
-                <div className="flex items-center justify-between py-3 pr-3 pl-6 border-b border-neutral-200 shrink-0">
-                  <h3 className="text-base font-semibold text-neutral-900">
+                <div className="flex items-center justify-between py-3 pr-3 pl-6 border-b border-neutral-200 dark:border-zinc-800 shrink-0">
+                  <h3 className="text-base font-semibold text-neutral-900 dark:text-white">
                     {title}
                   </h3>
                   <Button
@@ -90,12 +90,12 @@ const DiarySheet = ({
                   />
                 </div>
 
-                <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-5">
+                <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-5 text-neutral-900 dark:text-white">
                   {children}
                 </div>
 
                 {footer && (
-                  <div className="px-6 py-4 border-t border-neutral-100 flex justify-end gap-2 shrink-0">
+                  <div className="px-6 py-4 border-t border-neutral-100 dark:border-zinc-800 flex justify-end gap-2 shrink-0">
                     {footer}
                   </div>
                 )}

@@ -20,12 +20,13 @@ export const Button = ({
   // kiểu nút: Primary, Secondary, Danger, Ghost (không có background trong nút)
   const variantStyles = {
     primary:
-      "bg-neutral-800 text-neutral-50 hover:bg-neutral-600 disabled:hover:bg-neutral-800",
+      "bg-neutral-800 dark:bg-zinc-100 text-neutral-50 dark:text-zinc-900 hover:bg-neutral-600 dark:hover:bg-zinc-300 disabled:hover:bg-neutral-800 dark:disabled:hover:bg-zinc-100",
     secondary:
-      "bg-neutral-100 text-neutral-950 hover:bg-neutral-200 disabled:hover:bg-neutral-100",
-    danger: "bg-red-50 text-red-500 hover:bg-red-100 disabled:hover:bg-red-50",
+      "bg-neutral-100 dark:bg-zinc-800 text-neutral-950 dark:text-white hover:bg-neutral-200 dark:hover:bg-zinc-700 disabled:hover:bg-neutral-100 dark:disabled:hover:bg-zinc-800",
+    danger:
+      "bg-red-50 dark:bg-red-950/50 text-red-500 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-950 disabled:hover:bg-red-50 dark:disabled:hover:bg-red-950/50",
     ghost:
-      "bg-transparent text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950 disabled:hover:bg-transparent",
+      "bg-transparent text-neutral-700 dark:text-zinc-300 hover:bg-neutral-100 dark:hover:bg-zinc-800 hover:text-neutral-950 dark:hover:text-white disabled:hover:bg-transparent",
   };
 
   // Check if it's icon-only (icon provided, no children/label)

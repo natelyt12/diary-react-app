@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
   --font-sans:
     "Open Sans", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
@@ -9,13 +11,16 @@
     serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
     "Noto Color Emoji";
   --shadow-card: rgba(0, 0, 0, 0.16) 0px 1px 4px;
-  --animate-blink: blink 1s steps(2, start) infinite;
 }
 
-@keyframes blink {
-  to {
-    visibility: hidden;
-  }
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 body {
@@ -79,10 +84,14 @@ body {
   margin: 0.5rem 0;
 }
 
-.tiptap p.is-editor-empty:first-child::before {
+.tiptap .is-editor-empty:first-child::before {
   color: #adb5bd;
   content: attr(data-placeholder);
   float: left;
   height: 0;
   pointer-events: none;
+}
+
+[data-theme="dark"] .tiptap .is-editor-empty:first-child::before {
+  color: #71717a;
 }
