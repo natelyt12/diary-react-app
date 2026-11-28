@@ -145,7 +145,7 @@ const Timeline = () => {
   };
 
   return (
-    <div className="w-full md:flex-3 md:my-6 min-w-0">
+    <div className="w-full md:flex-3 md:mb-6 min-w-0">
       <DiarySheet
         isOpen={Boolean(viewingDiary)}
         onClose={() => setViewingDiary(null)}
@@ -211,7 +211,7 @@ const Timeline = () => {
       </Popup>
 
       {!diaries ? null : diaries.length === 0 ? (
-        <div className="bg-white dark:bg-zinc-900 rounded-2xl p-10 shadow-card flex flex-col items-center justify-center text-center min-h-80">
+        <div className="md:mt-6 bg-white dark:bg-zinc-900 rounded-2xl p-10 shadow-card flex flex-col items-center justify-center text-center min-h-80">
           <div className="w-12 h-12 rounded-full bg-neutral-100 dark:bg-zinc-800 flex items-center justify-center text-neutral-400 dark:text-zinc-500 mb-3">
             <BookOpenText size={24} />
           </div>
@@ -229,21 +229,23 @@ const Timeline = () => {
           </Button>
         </div>
       ) : (
-        <div className="relative pl-6 space-y-8 before:content-[''] before:absolute before:left-1.5 before:-translate-x-1/2 before:top-2.5 before:bottom-2 before:w-px before:bg-neutral-300 dark:before:bg-zinc-700">
+        <div className="relative pl-6 space-y-8 before:content-[''] before:absolute before:left-1.5 before:-translate-x-1/2 before:top-5 md:before:top-9 before:bottom-2 before:w-px before:bg-neutral-300 dark:before:bg-zinc-700">
           {groupDiariesByMonth(visibleDiaries).map((group) => (
             <section key={group.key} className="space-y-6">
               {/* Checkpoint lớn theo tháng */}
-              <div className="relative flex items-baseline gap-2">
-                <span
-                  className="absolute -left-4.5 -translate-x-1/2 top-1/2 -translate-y-1/2 w-4 h-4 rotate-45 bg-white dark:bg-zinc-900 border-2 border-neutral-600 dark:border-zinc-400"
-                  aria-hidden="true"
-                />
-                <h2 className="text-base font-bold text-neutral-900 dark:text-white">
-                  Tháng {group.month}
-                </h2>
-                <span className="text-xs font-medium text-neutral-400 dark:text-zinc-500">
-                  {group.year}
-                </span>
+              <div className="sticky top-0 z-10 pt-2 md:pt-6 pb-2 bg-neutral-50/90 dark:bg-zinc-950/90 backdrop-blur-sm">
+                <div className="relative flex items-baseline gap-2">
+                  <span
+                    className="absolute -left-4.5 -translate-x-1/2 top-1/2 -translate-y-1/2 w-4 h-4 rotate-45 bg-white dark:bg-zinc-900 border-2 border-neutral-600 dark:border-zinc-400"
+                    aria-hidden="true"
+                  />
+                  <h2 className="text-base font-bold text-neutral-900 dark:text-white">
+                    Tháng {group.month}
+                  </h2>
+                  <span className="text-xs font-medium text-neutral-400 dark:text-zinc-500">
+                    {group.year}
+                  </span>
+                </div>
               </div>
 
               <div className="space-y-6">

@@ -153,7 +153,7 @@
       const content = buildRichDoc(i);
       store.add({
         id: crypto.randomUUID(),
-        mood: Math.floor(Math.random() * 9) + 1,
+        mood: Math.floor(Math.random() * 10),
         content,
         plainText: extractText(content),
         createdAt,

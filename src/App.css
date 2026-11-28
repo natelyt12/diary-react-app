@@ -77,6 +77,10 @@ body {
   margin-bottom: 1rem;
 }
 
+[data-theme="dark"] .tiptap blockquote {
+  color: #a1a1aa;
+}
+
 .tiptap img {
   max-width: 100%;
   height: auto;

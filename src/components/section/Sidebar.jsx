@@ -185,10 +185,10 @@ const Sidebar = () => {
       <div className="bg-white dark:bg-zinc-900 rounded-2xl p-4 shadow-card flex items-center gap-3.5">
         <div className="w-12 h-12 rounded-full bg-neutral-200 dark:bg-zinc-800 shrink-0" />
         <div className="min-w-0">
-          <h2 className="text-base font-semibold text-neutral-900 dark:text-white truncate">
+          <h2 className="text-base font-semibold text-neutral-900 dark:text-white">
             {timeInfo.greeting}, User
           </h2>
-          <p className="text-xs text-neutral-500 dark:text-zinc-400 truncate">
+          <p className="text-xs text-neutral-500 dark:text-zinc-400">
             Hôm nay có tâm sự điều gì mới mẻ không?
           </p>
         </div>
@@ -248,6 +248,9 @@ const Sidebar = () => {
                     const fallbackBg = cell.isSunday
                       ? "bg-neutral-300 dark:bg-zinc-700"
                       : "bg-neutral-200 dark:bg-zinc-800";
+                    const hasMoodColor = Boolean(
+                      cell.mood && cell.mood.value !== 0,
+                    );
                     return (
                       <button
                         key={cell.key}
@@ -256,14 +259,16 @@ const Sidebar = () => {
                           cell.diary && setSelectedDiary(cell.diary)
                         }
                         style={
-                          cell.mood
+                          hasMoodColor
                             ? { backgroundColor: cell.mood.hex }
                             : undefined
                         }
                         className={`relative group aspect-square rounded-xs ${
-                          cell.mood
+                          hasMoodColor ? "" : fallbackBg
+                        } ${
+                          cell.diary
                             ? "cursor-pointer hover:ring-1 hover:ring-neutral-700 dark:hover:ring-zinc-300"
-                            : `${fallbackBg} cursor-default`
+                            : "cursor-default"
                         }`}
                       >
                         <span className="hidden group-hover:flex items-center gap-1.5 absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-30 pointer-events-none whitespace-nowrap bg-neutral-900 text-white text-[10px] font-medium px-2 py-1 rounded-md shadow-md">
@@ -271,10 +276,12 @@ const Sidebar = () => {
                           {cell.mood && (
                             <>
                               <span className="text-neutral-400">•</span>
-                              <span
-                                className="w-2 h-2 rounded-full shrink-0"
-                                style={{ backgroundColor: cell.mood.hex }}
-                              />
+                              {hasMoodColor && (
+                                <span
+                                  className="w-2 h-2 rounded-full shrink-0"
+                                  style={{ backgroundColor: cell.mood.hex }}
+                                />
+                              )}
                               <span>{cell.mood.label}</span>
                             </>
                           )}
