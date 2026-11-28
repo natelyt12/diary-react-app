@@ -92,7 +92,7 @@ function getTimeInfo(now) {
   };
 }
 
-function buildHeatmapMonths(year, quarterStart, diaries) {
+function buildHeatmapMonths(year, quarterStart, diaries, todayKey) {
   // Gom nhật ký theo ngày YYYY-MM-DD (nếu 1 ngày nhiều bài sẽ lấy bài mới nhất)
   const diaryByDate = {};
   for (const diary of diaries) {
@@ -118,6 +118,7 @@ function buildHeatmapMonths(year, quarterStart, diaries) {
         key,
         dateLabel: `${d}/${monthIndex + 1}/${year}`,
         isSunday,
+        isToday: key === todayKey,
         diary,
         mood,
       });
@@ -177,19 +178,20 @@ const Sidebar = () => {
     timeInfo.year,
     timeInfo.quarterStart,
     quarterDiaries,
+    toDateKey(now),
   );
 
   return (
     <aside className="w-full md:flex-1 md:min-w-75 md:my-6 md:sticky md:top-6 md:self-start md:z-10 flex flex-col gap-3">
       {/* Lời chào */}
-      <div className="bg-white dark:bg-zinc-900 rounded-2xl p-4 shadow-card flex items-center gap-3.5">
+      <div className="bg-white dark:bg-zinc-900 rounded-2xl px-4 py-3 shadow-card flex items-center gap-3.5">
         <div className="w-12 h-12 rounded-full bg-neutral-200 dark:bg-zinc-800 shrink-0" />
         <div className="min-w-0">
           <h2 className="text-base font-semibold text-neutral-900 dark:text-white">
             {timeInfo.greeting}, User
           </h2>
           <p className="text-xs text-neutral-500 dark:text-zinc-400">
-            Hôm nay có tâm sự điều gì mới mẻ không?
+            Hôm nay có điều gì mới mẻ không?
           </p>
         </div>
       </div>
@@ -265,6 +267,10 @@ const Sidebar = () => {
                         }
                         className={`relative group aspect-square rounded-xs ${
                           hasMoodColor ? "" : fallbackBg
+                        } ${
+                          cell.isToday
+                            ? "ring-1 ring-neutral-400 dark:ring-zinc-500"
+                            : ""
                         } ${
                           cell.diary
                             ? "cursor-pointer hover:ring-1 hover:ring-neutral-700 dark:hover:ring-zinc-300"

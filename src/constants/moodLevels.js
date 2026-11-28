@@ -31,14 +31,14 @@ export const MOOD_LEVELS = [
   },
   {
     value: 4,
-    key: "unsettled",
-    label: "Chênh vênh",
+    key: "anxious",
+    label: "Lo lắng",
     hex: "#E8B77F",
   },
   {
     value: 3,
-    key: "anxious",
-    label: "Lo lắng",
+    key: "tired",
+    label: "Mệt mỏi",
     hex: "#E69A78",
   },
   {

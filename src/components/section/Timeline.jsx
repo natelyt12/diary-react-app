@@ -231,9 +231,9 @@ const Timeline = () => {
       ) : (
         <div className="relative pl-6 space-y-8 before:content-[''] before:absolute before:left-1.5 before:-translate-x-1/2 before:top-5 md:before:top-9 before:bottom-2 before:w-px before:bg-neutral-300 dark:before:bg-zinc-700">
           {groupDiariesByMonth(visibleDiaries).map((group) => (
-            <section key={group.key} className="space-y-6">
+            <section key={group.key}>
               {/* Checkpoint lớn theo tháng */}
-              <div className="sticky top-0 z-10 pt-2 md:pt-6 pb-2 bg-neutral-50/90 dark:bg-zinc-950/90 backdrop-blur-sm">
+              <div className="sticky top-0 z-10 pt-2 md:pt-6 pb-6 pointer-events-none bg-linear-to-b from-neutral-50 via-neutral-50/90 via-70% to-transparent dark:from-zinc-950 dark:via-zinc-950/90 dark:to-transparent">
                 <div className="relative flex items-baseline gap-2">
                   <span
                     className="absolute -left-4.5 -translate-x-1/2 top-1/2 -translate-y-1/2 w-4 h-4 rotate-45 bg-white dark:bg-zinc-900 border-2 border-neutral-600 dark:border-zinc-400"

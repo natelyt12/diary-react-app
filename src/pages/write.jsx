@@ -87,7 +87,7 @@ const Write = () => {
   };
 
   return (
-    <div className="min-h-dvh flex flex-col bg-neutral-50 dark:bg-zinc-950 text-neutral-900 dark:text-white">
+    <div className="min-h-dvh md:h-dvh md:overflow-hidden flex flex-col bg-neutral-50 dark:bg-zinc-950 text-neutral-900 dark:text-white">
       <Popup
         isOpen={Boolean(warningMessage)}
         onClose={() => setWarningMessage("")}
@@ -113,8 +113,8 @@ const Write = () => {
         </div>
       </header>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-4 py-4 flex flex-col md:flex-row gap-4">
-        <aside className="w-full md:w-72 shrink-0 flex flex-col gap-4">
+      <main className="flex-1 min-h-0 max-w-7xl w-full mx-auto px-4 sm:px-4 py-4 flex flex-col md:flex-row gap-4">
+        <aside className="w-full md:w-72 shrink-0 flex flex-col gap-4 md:overflow-y-auto">
           <div className="bg-white dark:bg-zinc-900 rounded-xl p-4 shadow-card">
             <p className="text-[11px] font-medium uppercase tracking-wider text-neutral-400 dark:text-zinc-500">
               {editId ? "Đang chỉnh sửa nhật ký" : "Đang viết nhật ký cho"}
@@ -139,7 +139,7 @@ const Write = () => {
               Cảm xúc của bạn hiện tại
             </h2>
 
-            <div className="flex flex-col gap-2 mb-4">
+            <div className="flex flex-col gap-2">
               {MOOD_LEVELS.map((mood) => {
                 // nếu như selectedMood hoặc isHovered = mood.value đang xét trong map thì isActive là true
                 const isSelected = selectedMood === mood.value;
@@ -180,7 +180,7 @@ const Write = () => {
           </div>
         </aside>
 
-        <section className="flex-1 bg-white dark:bg-zinc-900 rounded-xl px-4 py-3 shadow-card min-h-105">
+        <section className="flex-1 bg-white dark:bg-zinc-900 rounded-xl px-4 py-3 shadow-card min-h-105 md:min-h-0 flex flex-col">
           <DiaryEditor onchange={setContent} initialContent={initialContent} />
         </section>
       </main>
