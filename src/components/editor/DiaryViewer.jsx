@@ -3,12 +3,10 @@ import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
 
-/**
- * Component hiển thị nội dung Tiptap JSON ở chế độ chỉ đọc (read-only).
- * @param {object} props
- * @param {object|null} props.content - Nội dung Tiptap JSON cần hiển thị.
- */
-const DiaryViewer = ({ content }) => {
+// Hiển thị nội dung Tiptap JSON ở chế độ chỉ đọc (read-only)
+const DiaryViewer = ({
+  content, // object | string | null: nội dung Tiptap JSON cần hiển thị
+}) => {
   const editor = useEditor({
     extensions: [StarterKit, Image],
     content: content || "",

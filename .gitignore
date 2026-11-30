@@ -26,3 +26,4 @@ dist-ssr
 # Playwright & screenshots in temp
 src/temp/playwright/
 src/temp/screenshots/
+.env

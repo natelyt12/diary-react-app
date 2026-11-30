@@ -2,24 +2,28 @@ import { AnimatePresence, motion } from "motion/react";
 import { X } from "@phosphor-icons/react";
 import Button from "./Button";
 
-/**
- * Component hiển thị hộp thoại nổi (modal/popup) ở giữa màn hình.
- *
- * @param {object} props
- * @param {boolean} props.isOpen - Trạng thái đóng/mở của popup.
- * @param {() => void} props.onClose - Hàm được gọi khi bấm nút đóng hoặc bấm ra ngoài nền tối.
- * @param {string | import("react").ReactNode} [props.title] - Tiêu đề hiển thị ở đầu popup.
- * @param {string} [props.maxWidth='max-w-md'] - Class độ rộng tối đa của popup.
- * @param {import("react").ReactNode} props.children - Nội dung bên trong popup.
- */
-const Popup = ({ isOpen, onClose, title, maxWidth = "max-w-md", children }) => {
+// Hộp thoại nổi (modal) ở giữa màn hình
+const Popup = ({
+  isOpen, // boolean: trạng thái đóng/mở
+  onClose, // () => void: gọi khi bấm nút đóng hoặc nền tối
+  title, // string | ReactNode: tiêu đề đầu popup
+  maxWidth = "max-w-md", // string: class Tailwind giới hạn độ rộng popup
+  footer, // ReactNode: khu vực nút bấm ở đáy popup
+  children, // ReactNode: nội dung bên trong popup
+}) => {
   return (
     <AnimatePresence>
       {isOpen && (
         <motion.div
           initial={{ opacity: 0 }}
-          animate={{ opacity: 1, transition: { duration: 0.3, ease: [0.16, 1, 0.3, 1] } }}
-          exit={{ opacity: 0, transition: { duration: 0.18, ease: [0.32, 0, 0.67, 0] } }}
+          animate={{
+            opacity: 1,
+            transition: { duration: 0.3, ease: [0.16, 1, 0.3, 1] },
+          }}
+          exit={{
+            opacity: 0,
+            transition: { duration: 0.18, ease: [0.32, 0, 0.67, 0] },
+          }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
           onClick={onClose}
         >
@@ -40,7 +44,7 @@ const Popup = ({ isOpen, onClose, title, maxWidth = "max-w-md", children }) => {
             className={`w-full ${maxWidth} bg-white dark:bg-zinc-900 rounded-2xl shadow-card`}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between mb-4 py-2 pr-2 pl-5 border-b border-neutral-300 dark:border-zinc-700">
+            <div className="flex items-center justify-between py-2 pr-2 pl-5 border-b border-neutral-300 dark:border-zinc-700">
               <h3 className="text-base font-semibold text-neutral-900 dark:text-white">
                 {title}
               </h3>
@@ -52,9 +56,15 @@ const Popup = ({ isOpen, onClose, title, maxWidth = "max-w-md", children }) => {
               />
             </div>
 
-            <div className="px-5 pb-5 text-neutral-700 dark:text-zinc-300">
+            <div className="px-5 py-3 text-neutral-700 dark:text-zinc-300">
               {children}
             </div>
+
+            {footer && (
+              <div className="p-2 dark:border-zinc-800 flex justify-end gap-2">
+                {footer}
+              </div>
+            )}
           </motion.div>
         </motion.div>
       )}

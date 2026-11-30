@@ -1,13 +1,11 @@
-/**
- * Toggle switch UI sử dụng checkbox ẩn để giữ đầy đủ khả năng truy cập (accessibility).
- *
- * @param {object} props
- * @param {string} [props.id]
- * @param {boolean} props.checked
- * @param {(e: import("react").ChangeEvent<HTMLInputElement>) => void} props.onChange
- * @param {boolean} [props.disabled=false]
- */
-const Toggle = ({ id, checked, onChange, disabled = false, ...props }) => {
+// Công tắc gạt dùng checkbox ẩn để giữ accessibility
+const Toggle = ({
+  id,               // string: id liên kết với <label>
+  checked,          // boolean: trạng thái bật/tắt
+  onChange,         // (e) => void: hàm xử lý khi đổi trạng thái
+  disabled = false, // boolean: vô hiệu hóa công tắc
+  ...props          // các thuộc tính <input type="checkbox"> khác
+}) => {
   return (
     <label
       htmlFor={id}

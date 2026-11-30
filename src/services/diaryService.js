@@ -1,10 +1,6 @@
 import { db } from "../db";
 
-/**
- * Trích xuất văn bản thuần từ cấu trúc JSON của Tiptap.
- * @param {object|null|undefined} node - Node JSON gốc hoặc con của Tiptap.
- * @returns {string}
- */
+// Trích xuất văn bản thuần từ cấu trúc JSON của Tiptap
 export function extractPlainText(node) {
   if (!node || typeof node !== "object") return "";
   if (typeof node.text === "string") return node.text;
@@ -25,12 +21,7 @@ export function extractPlainText(node) {
     .trim();
 }
 
-/**
- * Chuẩn hóa mốc thời gian đầu/cuối ngày về timestamp (ms).
- * @param {string|number|Date} value
- * @param {"start"|"end"} boundary
- * @returns {number}
- */
+// Chuẩn hóa mốc thời gian đầu/cuối ngày ("start" | "end") về timestamp (ms)
 function toTimestamp(value, boundary = "start") {
   if (typeof value === "number") return value;
   if (value instanceof Date) return value.getTime();
@@ -41,26 +32,17 @@ function toTimestamp(value, boundary = "start") {
   return new Date(value).getTime();
 }
 
-/**
- * Lấy toàn bộ nhật ký, sắp xếp mới nhất trước.
- */
+// Lấy toàn bộ nhật ký, sắp xếp mới nhất trước
 export async function getAllDiaries() {
   return db.diaries.orderBy("createdAt").reverse().toArray();
 }
 
-/**
- * Lấy một nhật ký theo id.
- * @param {string} id
- */
+// Lấy một nhật ký theo id
 export async function getDiaryById(id) {
   return db.diaries.get(id);
 }
 
-/**
- * Lấy danh sách nhật ký trong khoảng thời gian [startDate, endDate], sắp xếp từ cũ đến mới.
- * @param {string|number|Date} startDate - Chuỗi YYYY-MM-DD, timestamp hoặc Date.
- * @param {string|number|Date} endDate - Chuỗi YYYY-MM-DD, timestamp hoặc Date.
- */
+// Lấy danh sách nhật ký trong khoảng [startDate, endDate] (YYYY-MM-DD | ms | Date), sắp xếp cũ → mới
 export async function getDiariesByDateRange(startDate, endDate) {
   const startMs = toTimestamp(startDate, "start");
   const endMs = toTimestamp(endDate, "end");
@@ -71,13 +53,7 @@ export async function getDiariesByDateRange(startDate, endDate) {
     .sortBy("createdAt");
 }
 
-/**
- * Tạo một nhật ký mới.
- * @param {object} data
- * @param {number} data.mood - Giá trị cảm xúc (0-9 theo MOOD_LEVELS).
- * @param {object} data.content - Nội dung Tiptap JSON.
- * @returns {Promise<object>} Nhật ký vừa tạo.
- */
+// Tạo nhật ký mới (mood: 0-9 theo MOOD_LEVELS, content: Tiptap JSON)
 export async function createDiary({ mood, content }) {
   const now = Date.now();
   const diary = {
@@ -93,14 +69,7 @@ export async function createDiary({ mood, content }) {
   return diary;
 }
 
-/**
- * Cập nhật một nhật ký đã có.
- * @param {string} id
- * @param {object} updates
- * @param {number} [updates.mood]
- * @param {object} [updates.content]
- * @returns {Promise<number>} Số bản ghi đã cập nhật (1 nếu thành công, 0 nếu không tìm thấy).
- */
+// Cập nhật nhật ký đã có; trả về 1 nếu thành công, 0 nếu không tìm thấy
 export async function updateDiary(id, { mood, content }) {
   const changes = { updatedAt: Date.now() };
 
@@ -115,34 +84,22 @@ export async function updateDiary(id, { mood, content }) {
   return db.diaries.update(id, changes);
 }
 
-/**
- * Xóa một nhật ký theo id.
- * @param {string} id
- */
+// Xóa một nhật ký theo id
 export async function deleteDiary(id) {
   return db.diaries.delete(id);
 }
 
-/**
- * Xóa toàn bộ nhật ký trong DB.
- */
+// Xóa toàn bộ nhật ký trong DB
 export async function clearAllDiaries() {
   return db.diaries.clear();
 }
 
-/**
- * Xuất toàn bộ nhật ký để sao lưu JSON.
- */
+// Xuất toàn bộ nhật ký để sao lưu JSON
 export async function exportDiaries() {
   return getAllDiaries();
 }
 
-/**
- * Nhập danh sách nhật ký từ dữ liệu sao lưu JSON.
- * @param {Array<object>} diaries
- * @param {object} [options]
- * @param {boolean} [options.replace=false] - Nếu true sẽ xóa dữ liệu cũ trước khi nhập.
- */
+// Nhập danh sách nhật ký từ JSON (replace = true sẽ xóa dữ liệu cũ trước khi nhập)
 export async function importDiaries(diaries, { replace = false } = {}) {
   if (!Array.isArray(diaries)) {
     throw new Error("Dữ liệu nhập vào phải là một mảng nhật ký.");

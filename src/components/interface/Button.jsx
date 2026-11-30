@@ -1,21 +1,11 @@
-/**
- * Button component supporting neutral design system
- *
- * @param {Object} props
- * @param {'primary' | 'secondary' | 'danger' | 'ghost'} [props.variant='primary']
- * @param {React.ReactNode} [props.icon] - Phosphor icon or SVG icon element
- * @param {'left' | 'right'} [props.iconPosition='left'] - Icon placement when both icon and label exist
- * @param {React.ReactNode} [props.children] - Label / content
- * @param {string} [props.className='']
- */
 export const Button = ({
-  variant = "primary",
-  icon = null,
-  iconPosition = "left",
-  children,
-  className = "",
-  disabled = false,
-  ...props
+  variant = "primary",    // "primary" | "secondary" | "danger" | "ghost"
+  icon = null,            // ReactNode: icon (Phosphor hoặc SVG)
+  iconPosition = "left",  // "left" | "right": vị trí icon khi có cả icon và chữ
+  children,               // ReactNode: nhãn / nội dung nút
+  className = "",         // string: class Tailwind bổ sung
+  disabled = false,       // boolean: vô hiệu hóa nút
+  ...props                // các thuộc tính <button> khác (onClick, type, aria-label...)
 }) => {
   // kiểu nút: Primary, Secondary, Danger, Ghost (không có background trong nút)
   const variantStyles = {

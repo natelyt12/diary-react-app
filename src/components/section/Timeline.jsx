@@ -192,6 +192,16 @@ const Timeline = () => {
         isOpen={Boolean(deletingDiary)}
         onClose={() => setDeletingDiary(null)}
         title="Xóa nhật ký"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setDeletingDiary(null)}>
+              Hủy
+            </Button>
+            <Button variant="danger" onClick={handleConfirmDelete}>
+              Xóa
+            </Button>
+          </>
+        }
       >
         <p className="text-sm text-neutral-600 dark:text-zinc-400">
           Bạn có chắc muốn xóa nhật ký ngày{" "}
@@ -200,18 +210,10 @@ const Timeline = () => {
           </span>
           ? Hành động này không thể hoàn tác.
         </p>
-        <div className="flex justify-end gap-2 mt-6">
-          <Button variant="secondary" onClick={() => setDeletingDiary(null)}>
-            Hủy
-          </Button>
-          <Button variant="danger" onClick={handleConfirmDelete}>
-            Xóa
-          </Button>
-        </div>
       </Popup>
 
       {!diaries ? null : diaries.length === 0 ? (
-        <div className="md:mt-6 bg-white dark:bg-zinc-900 rounded-2xl p-10 shadow-card flex flex-col items-center justify-center text-center min-h-80">
+        <div className="md:mt-6 bg-transparent p-10 shadow-card flex flex-col items-center justify-center text-center min-h-80">
           <div className="w-12 h-12 rounded-full bg-neutral-100 dark:bg-zinc-800 flex items-center justify-center text-neutral-400 dark:text-zinc-500 mb-3">
             <BookOpenText size={24} />
           </div>

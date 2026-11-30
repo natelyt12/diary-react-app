@@ -1,3 +1,4 @@
+// Chuyển Date thành chuỗi YYYY-MM-DD
 export function toDateKey(date = new Date()) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -5,11 +6,7 @@ export function toDateKey(date = new Date()) {
   return `${year}-${month}-${day}`;
 }
 
-/**
- * Định dạng timestamp (ms) thành chuỗi ngày dd/mm/yyyy.
- * @param {number} timestamp
- * @returns {string}
- */
+// Định dạng timestamp (ms) thành chuỗi ngày dd/mm/yyyy
 export function formatDiaryDate(timestamp) {
   const date = new Date(timestamp);
   const day = String(date.getDate()).padStart(2, "0");
@@ -18,15 +15,10 @@ export function formatDiaryDate(timestamp) {
   return `${day}/${month}/${year}`;
 }
 
-/**
- * Định dạng timestamp (ms) thành chuỗi giờ HH:mm.
- * @param {number} timestamp
- * @returns {string}
- */
+// Định dạng timestamp (ms) thành chuỗi giờ HH:mm
 export function formatDiaryTime(timestamp) {
   const date = new Date(timestamp);
   const hours = String(date.getHours()).padStart(2, "0");
   const minutes = String(date.getMinutes()).padStart(2, "0");
   return `${hours}:${minutes}`;
 }
-

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { X, Copy, Check, DownloadSimple } from "@phosphor-icons/react";
 import Button from "../components/interface/Button";
+import Popup from "../components/interface/Popup";
 import { getMoodByValue } from "../constants/moodLevels";
 import {
   extractPlainText,
@@ -11,30 +12,31 @@ import { formatDiaryDate, toDateKey } from "../utils/date";
 
 const Summary = () => {
   const navigate = useNavigate();
-  const today = toDateKey();
-  const [startDate, setStartDate] = useState(`${today.slice(0, 8)}01`);
+  const today = toDateKey(); // yyyy-mm-dd
+  const [startDate, setStartDate] = useState(`${today.slice(0, 8)}01`); // 2026-11-28 -> 2026-11-01
   const [endDate, setEndDate] = useState(today);
   const [report, setReport] = useState("");
   const [isEmptyResult, setIsEmptyResult] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
 
   const handleExtract = async () => {
     if (!startDate || !endDate) {
-      alert("Vui lòng chọn đầy đủ ngày bắt đầu và ngày kết thúc!");
+      setAlertMessage("Vui lòng chọn đầy đủ ngày bắt đầu và ngày kết thúc!");
       return;
     }
 
     if (startDate > endDate) {
-      alert("Ngày bắt đầu không thể lớn hơn ngày kết thúc!");
+      setAlertMessage("Ngày bắt đầu không thể lớn hơn ngày kết thúc!");
       return;
     }
 
     const diaries = await getDiariesByDateRange(startDate, endDate);
 
     if (diaries.length === 0) {
-      setReport("");
-      setIsEmptyResult(true);
-      setCopied(false);
+      setReport(""); // đặt nội dung về rỗng
+      setIsEmptyResult(true); // bật empty placeholder
+      setCopied(false); // trạng thái copy "chưa copy"
       return;
     }
 
@@ -51,7 +53,7 @@ const Summary = () => {
       })
       .join("\n\n----------------------------------------\n\n");
 
-    const formatInputDate = (dateStr) => dateStr.split("-").reverse().join("/");
+    const formatInputDate = (dateStr) => dateStr.split("-").reverse().join("/"); // yyyy-mm-dd => dd/mm/yyyy
     const header = `Đây là toàn bộ nhật ký từ ${formatInputDate(startDate)} đến ${formatInputDate(endDate)} của tôi:\n\n`;
 
     setReport(header + formatted);
@@ -64,9 +66,9 @@ const Summary = () => {
 
     try {
       await navigator.clipboard.writeText(report);
-      setCopied(true);
+      setCopied(true); // đã copy label
     } catch {
-      alert("Không thể sao chép nội dung.");
+      setAlertMessage("Không thể sao chép nội dung.");
     }
   };
 
@@ -197,6 +199,17 @@ const Summary = () => {
           )}
         </section>
       </main>
+
+      <Popup
+        isOpen={Boolean(alertMessage)}
+        onClose={() => setAlertMessage("")}
+        title="Nhắc nhở"
+        footer={<Button onClick={() => setAlertMessage("")}>Đóng</Button>}
+      >
+        <p className="text-sm text-neutral-600 dark:text-zinc-400">
+          {alertMessage}
+        </p>
+      </Popup>
     </div>
   );
 };

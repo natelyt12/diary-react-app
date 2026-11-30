@@ -6,11 +6,13 @@ import {
   MagnifyingGlass,
   PencilSimple,
   SparkleIcon,
+  User,
 } from "@phosphor-icons/react";
 import Button from "../interface/Button";
 import DiarySheet from "../interface/DiarySheet";
 import DiaryViewer from "../editor/DiaryViewer";
 import { getMoodByValue } from "../../constants/moodLevels";
+import { useSettings } from "../../context/SettingContext";
 import { getDiariesByDateRange } from "../../services/diaryService";
 import { formatDiaryDate, toDateKey } from "../../utils/date";
 
@@ -26,9 +28,10 @@ function calcPercent(current, start, end) {
   if (current <= start) return 0;
   if (current >= end) return 100;
   return Math.round(((current - start) / (end - start)) * 100);
-}
+} // hàm tính phần trăm
 
 function getTimeInfo(now) {
+  // now là một Date() object
   const year = now.getFullYear();
   const month = now.getMonth();
   const day = String(now.getDate()).padStart(2, "0");
@@ -144,6 +147,7 @@ const ProgressBar = ({ label, percent }) => (
 
 const Sidebar = () => {
   const navigate = useNavigate();
+  const { googleUser } = useSettings();
   const [now, setNow] = useState(() => new Date());
   const [selectedDiary, setSelectedDiary] = useState(null);
 
@@ -185,10 +189,23 @@ const Sidebar = () => {
     <aside className="w-full md:flex-1 md:min-w-75 md:my-6 md:sticky md:top-6 md:self-start md:z-10 flex flex-col gap-3">
       {/* Lời chào */}
       <div className="bg-white dark:bg-zinc-900 rounded-2xl px-4 py-3 shadow-card flex items-center gap-3.5">
-        <div className="w-12 h-12 rounded-full bg-neutral-200 dark:bg-zinc-800 shrink-0" />
+        {googleUser?.picture ? (
+          <img
+            src={googleUser.picture}
+            alt={googleUser.name}
+            referrerPolicy="no-referrer"
+            className="w-12 h-12 rounded-full object-cover shrink-0 bg-neutral-200 dark:bg-zinc-800"
+          />
+        ) : (
+          <div className="w-12 h-12 rounded-full bg-neutral-200 dark:bg-zinc-800 text-neutral-500 dark:text-zinc-400 flex items-center justify-center shrink-0">
+            <User size={22} />
+          </div>
+        )}
         <div className="min-w-0">
-          <h2 className="text-base font-semibold text-neutral-900 dark:text-white">
-            {timeInfo.greeting}, User
+          <h2 className="text-base font-semibold text-neutral-900 dark:text-white truncate">
+            {googleUser?.name
+              ? `${timeInfo.greeting}, ${googleUser.name}`
+              : timeInfo.greeting}
           </h2>
           <p className="text-xs text-neutral-500 dark:text-zinc-400">
             Hôm nay có điều gì mới mẻ không?
@@ -335,14 +352,14 @@ const Sidebar = () => {
         <Button
           icon={<PencilSimple size={16} />}
           onClick={() => navigate("/write")}
-          className="w-full rounded-full"
+          className="w-full"
         >
           Viết nhật ký mới
         </Button>
         <Button
           icon={<SparkleIcon size={16} />}
           onClick={() => navigate("/summary")}
-          className="w-full rounded-full"
+          className="w-full"
           variant="secondary"
         >
           Trích xuất nhật ký
@@ -350,7 +367,7 @@ const Sidebar = () => {
         <Button
           icon={<GearIcon size={16} />}
           onClick={() => navigate("/settings")}
-          className="w-full rounded-full"
+          className="w-full"
           variant="secondary"
         >
           Cài đặt

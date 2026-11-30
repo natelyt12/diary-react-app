@@ -92,11 +92,11 @@ const Write = () => {
         isOpen={Boolean(warningMessage)}
         onClose={() => setWarningMessage("")}
         title="Lưu ý"
+        footer={<Button onClick={() => setWarningMessage("")}>OK</Button>}
       >
-        <p>{warningMessage}</p>
-        <div className="flex justify-end gap-2 mt-6">
-          <Button onClick={() => setWarningMessage("")}>OK</Button>
-        </div>
+        <p className="text-sm text-neutral-600 dark:text-zinc-400">
+          {warningMessage}
+        </p>
       </Popup>
 
       <header className="bg-white dark:bg-zinc-900 border-b border-neutral-200 dark:border-zinc-800">

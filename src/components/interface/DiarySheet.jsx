@@ -6,30 +6,23 @@ import Button from "./Button";
 const PAPER_LAYERS = [
   { className: "bg-neutral-400 dark:bg-black -rotate-[3.5deg]", delay: 0 },
   { className: "bg-neutral-300 dark:bg-zinc-950 rotate-[2.8deg]", delay: 0.05 },
-  { className: "bg-neutral-200 dark:bg-[#111114] -rotate-[1.8deg]", delay: 0.1 },
+  {
+    className: "bg-neutral-200 dark:bg-[#111114] -rotate-[1.8deg]",
+    delay: 0.1,
+  },
   { className: "bg-neutral-100 dark:bg-[#151518] rotate-[1deg]", delay: 0.15 },
 ];
 
-/**
- * Popup toàn chiều cao màn hình dành riêng cho việc đọc trọn bộ nhật ký.
- * Trượt từ cạnh dưới lên theo đường cong Expo Out khi mở, mờ dần (fadeout) khi đóng.
- *
- * @param {object} props
- * @param {boolean} props.isOpen - Trạng thái đóng/mở.
- * @param {() => void} props.onClose - Hàm gọi khi bấm đóng, bấm nền tối hoặc nhấn Esc.
- * @param {string | import("react").ReactNode} [props.title] - Tiêu đề ở đầu khung.
- * @param {string} [props.maxWidth='max-w-2xl'] - Độ rộng tối đa của khung.
- * @param {import("react").ReactNode} [props.footer] - Khu vực nút bấm cố định ở đáy khung.
- * @param {import("react").ReactNode} props.children - Nội dung chính (tự cuộn khi dài).
- */
+// Popup toàn chiều cao màn hình để đọc trọn bộ nhật ký (trượt từ dưới lên khi mở, mờ dần khi đóng)
 const DiarySheet = ({
-  isOpen,
-  onClose,
-  title,
-  maxWidth = "max-w-4xl",
-  footer,
-  children,
+  isOpen, // boolean: trạng thái đóng/mở
+  onClose, // () => void: gọi khi bấm nút đóng hoặc nền tối
+  title, // string | ReactNode: tiêu đề ở đầu khung
+  maxWidth = "max-w-4xl", // string: class Tailwind giới hạn độ rộng khung
+  footer, // ReactNode: khu vực cố định ở đáy khung
+  children, // ReactNode: nội dung chính (tự cuộn khi dài)
 }) => {
+  // UI bay ra body của html
   return createPortal(
     <AnimatePresence>
       {isOpen && (
@@ -45,7 +38,10 @@ const DiarySheet = ({
 
           <motion.div
             key="diary-sheet-container"
-            exit={{ opacity: 0, transition: { duration: 0.3, ease: "easeOut" } }}
+            exit={{
+              opacity: 0,
+              transition: { duration: 0.3, ease: "easeOut" },
+            }}
             className="fixed inset-0 z-50 flex justify-center pointer-events-none"
           >
             <div className="relative w-full max-w-5xl h-dvh flex justify-center overflow-hidden">
@@ -95,7 +91,7 @@ const DiarySheet = ({
                 </div>
 
                 {footer && (
-                  <div className="px-6 py-4 border-t border-neutral-100 dark:border-zinc-800 flex justify-end gap-2 shrink-0">
+                  <div className="px-6 py-4 border-t border-neutral-100 dark:border-zinc-800 flex justify-end gap-2 mt-1 shrink-0">
                     {footer}
                   </div>
                 )}
@@ -105,7 +101,7 @@ const DiarySheet = ({
         </>
       )}
     </AnimatePresence>,
-    document.body
+    document.body,
   );
 };
 
