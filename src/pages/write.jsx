@@ -2,15 +2,11 @@ import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { X } from "@phosphor-icons/react";
 import Button from "../components/interface/Button";
+import WallpaperBackground from "../components/interface/WallpaperBackground";
 import DiaryEditor from "../components/editor/DiaryEditor";
 import { MOOD_LEVELS } from "../constants/moodLevels";
 import Popup from "../components/interface/Popup";
-import {
-  createDiary,
-  extractPlainText,
-  getDiaryById,
-  updateDiary,
-} from "../services/diaryService";
+import { createDiary, extractPlainText, getDiaryById, updateDiary } from "../services/diaryService";
 
 function hasImageNode(node) {
   if (!node || typeof node !== "object") return false;
@@ -19,15 +15,7 @@ function hasImageNode(node) {
   return node.content.some(hasImageNode);
 }
 
-const WEEKDAY_NAMES = [
-  "Chủ nhật",
-  "Thứ hai",
-  "Thứ ba",
-  "Thứ tư",
-  "Thứ năm",
-  "Thứ sáu",
-  "Thứ bảy",
-];
+const WEEKDAY_NAMES = ["Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy"];
 
 function getWriteDateInfo(timestamp) {
   const d = new Date(timestamp);
@@ -87,46 +75,34 @@ const Write = () => {
   };
 
   return (
-    <div className="min-h-dvh md:h-dvh md:overflow-hidden flex flex-col bg-neutral-50 dark:bg-zinc-950 text-neutral-900 dark:text-white">
+    <div className="relative min-h-dvh md:h-dvh md:overflow-hidden flex flex-col bg-neutral-50 dark:bg-zinc-950 text-neutral-900 dark:text-white">
+      <WallpaperBackground />
       <Popup
         isOpen={Boolean(warningMessage)}
         onClose={() => setWarningMessage("")}
         title="Lưu ý"
         footer={<Button onClick={() => setWarningMessage("")}>OK</Button>}
       >
-        <p className="text-sm text-neutral-600 dark:text-zinc-400">
-          {warningMessage}
-        </p>
+        <p className="text-sm text-neutral-600 dark:text-zinc-400">{warningMessage}</p>
       </Popup>
 
-      <header className="bg-white dark:bg-zinc-900 border-b border-neutral-200 dark:border-zinc-800">
+      <header className="relative z-10 bg-white dark:bg-zinc-900 border-b border-neutral-200 dark:border-zinc-800">
         <div className="max-w-7xl w-full mx-auto flex items-center justify-between px-6 h-16">
-          <h1 className="text-base font-semibold text-neutral-900 dark:text-white">
-            {editId ? "Chỉnh sửa nhật ký" : "Viết nhật ký mới"}
-          </h1>
-          <Button
-            variant="ghost"
-            icon={<X size={20} />}
-            onClick={() => navigate("/")}
-            aria-label="Đóng"
-          />
+          <h1 className="text-base font-semibold text-neutral-900 dark:text-white">{editId ? "Chỉnh sửa nhật ký" : "Viết nhật ký mới"}</h1>
+          <Button variant="ghost" icon={<X size={20} />} onClick={() => navigate("/")} aria-label="Đóng" />
         </div>
       </header>
 
-      <main className="flex-1 min-h-0 max-w-7xl w-full mx-auto px-4 sm:px-4 py-4 flex flex-col md:flex-row gap-4">
-        <aside className="w-full md:w-72 shrink-0 flex flex-col gap-4 md:overflow-y-auto">
+      <main className="relative z-10 flex-1 min-h-0 max-w-7xl w-full mx-auto px-4 sm:px-4 py-4 flex flex-col md:flex-row gap-4">
+        <aside className="w-full md:w-76 shrink-0 flex flex-col gap-4 md:overflow-y-auto md:p-2 md:-m-2 [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
           <div className="bg-white dark:bg-zinc-900 rounded-xl p-4 shadow-card">
             <p className="text-[11px] font-medium uppercase tracking-wider text-neutral-400 dark:text-zinc-500">
               {editId ? "Đang chỉnh sửa nhật ký" : "Đang viết nhật ký cho"}
             </p>
             <div className="mt-2 flex items-center gap-2.5">
-              <span className="text-4xl font-bold text-neutral-900 dark:text-white leading-none">
-                {dateInfo.day}
-              </span>
+              <span className="text-4xl font-bold text-neutral-900 dark:text-white leading-none">{dateInfo.day}</span>
               <div className="flex flex-col justify-center leading-tight">
-                <span className="text-sm font-semibold text-neutral-800 dark:text-zinc-200">
-                  {dateInfo.monthYear}
-                </span>
+                <span className="text-sm font-semibold text-neutral-800 dark:text-zinc-200">{dateInfo.monthYear}</span>
                 <span className="text-xs font-light text-neutral-500 dark:text-zinc-400 mt-0.5">
                   {dateInfo.weekday} • {dateInfo.period} ({dateInfo.timeStr})
                 </span>
@@ -135,9 +111,7 @@ const Write = () => {
           </div>
 
           <div className="bg-white dark:bg-zinc-900 rounded-xl p-4 shadow-card">
-            <h2 className="text-sm font-semibold text-neutral-900 dark:text-white mb-3">
-              Cảm xúc của bạn hiện tại
-            </h2>
+            <h2 className="text-sm font-semibold text-neutral-900 dark:text-white mb-3">Cảm xúc của bạn hiện tại</h2>
 
             <div className="flex flex-col gap-2">
               {MOOD_LEVELS.map((mood) => {
@@ -161,9 +135,7 @@ const Write = () => {
                     className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg border border-neutral-200 dark:border-zinc-800 text-left text-sm font-medium text-neutral-700 dark:text-zinc-200 transition-colors hover:duration-0 cursor-pointer"
                   >
                     <span
-                      className={`shrink-0 rounded-sm transition-all duration-200 ${
-                        isActive ? "w-3 h-3" : "w-3 h-0.5"
-                      }`}
+                      className={`shrink-0 rounded-sm transition-all duration-200 ${isActive ? "w-3 h-3" : "w-3 h-0.5"}`}
                       style={{ backgroundColor: mood.hex }}
                     />
                     <span>{mood.label}</span>

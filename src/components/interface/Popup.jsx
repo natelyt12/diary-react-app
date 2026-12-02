@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { X } from "@phosphor-icons/react";
 import Button from "./Button";
@@ -11,7 +12,7 @@ const Popup = ({
   footer, // ReactNode: khu vực nút bấm ở đáy popup
   children, // ReactNode: nội dung bên trong popup
 }) => {
-  return (
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
         <motion.div
@@ -24,7 +25,7 @@ const Popup = ({
             opacity: 0,
             transition: { duration: 0.18, ease: [0.32, 0, 0.67, 0] },
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          className="fixed inset-0 z-60 flex items-center justify-center bg-black/40 p-4"
           onClick={onClose}
         >
           <motion.div
@@ -68,7 +69,8 @@ const Popup = ({
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 };
 

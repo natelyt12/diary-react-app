@@ -8,11 +8,11 @@ import {
   extractPlainText,
   getDiariesByDateRange,
 } from "../services/diaryService";
-import { formatDiaryDate, toDateKey } from "../utils/date";
+import { formatDate } from "../utils/date";
 
 const Summary = () => {
   const navigate = useNavigate();
-  const today = toDateKey(); // yyyy-mm-dd
+  const today = formatDate({ format: "yyyy-mm-dd" }); // yyyy-mm-dd
   const [startDate, setStartDate] = useState(`${today.slice(0, 8)}01`); // 2026-11-28 -> 2026-11-01
   const [endDate, setEndDate] = useState(today);
   const [report, setReport] = useState("");
@@ -42,7 +42,7 @@ const Summary = () => {
 
     const formatted = diaries
       .map((diary) => {
-        const dateLabel = formatDiaryDate(diary.createdAt);
+        const dateLabel = formatDate({ timestamp: diary.createdAt });
         const moodLabel = getMoodByValue(diary.mood).label;
         const text =
           diary.plainText ||

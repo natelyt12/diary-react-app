@@ -1,20 +1,16 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
-import {
-  GearIcon,
-  MagnifyingGlass,
-  PencilSimple,
-  SparkleIcon,
-  User,
-} from "@phosphor-icons/react";
+import { GearIcon, MagnifyingGlass, PencilSimple, SparkleIcon, Trash, User } from "@phosphor-icons/react";
 import Button from "../interface/Button";
 import DiarySheet from "../interface/DiarySheet";
+import Popup from "../interface/Popup";
 import DiaryViewer from "../editor/DiaryViewer";
+import SearchModal from "./SearchModal";
 import { getMoodByValue } from "../../constants/moodLevels";
 import { useSettings } from "../../context/SettingContext";
-import { getDiariesByDateRange } from "../../services/diaryService";
-import { formatDiaryDate, toDateKey } from "../../utils/date";
+import { deleteDiary, getDiariesByDateRange } from "../../services/diaryService";
+import { formatDate } from "../../utils/date";
 
 const DAY_PERIODS = [
   { label: "Sáng", startMin: 0, endMin: 12 * 60 },
@@ -39,13 +35,10 @@ function getTimeInfo(now) {
   const hours = now.getHours();
   const minutes = now.getMinutes();
 
-  const yearPercent = calcPercent(
-    now.getTime(),
-    new Date(year, 0, 1).getTime(),
-    new Date(year + 1, 0, 1).getTime(),
-  );
+  const yearPercent = calcPercent(now.getTime(), new Date(year, 0, 1).getTime(), new Date(year + 1, 0, 1).getTime());
 
   // Chọn tháng đầu của quý hiện tại (0=Tháng 1, 3=Tháng 4, 6=Tháng 7, 9=Tháng 10)
+  // Trả về 3 obj của các quý
   let quarterStart = 0;
   if (month >= 9) quarterStart = 9;
   else if (month >= 6) quarterStart = 6;
@@ -54,11 +47,7 @@ function getTimeInfo(now) {
     const m = quarterStart + offset;
     return {
       label: `Tháng ${m + 1}`,
-      percent: calcPercent(
-        now.getTime(),
-        new Date(year, m, 1).getTime(),
-        new Date(year, m + 1, 1).getTime(),
-      ),
+      percent: calcPercent(now.getTime(), new Date(year, m, 1).getTime(), new Date(year, m + 1, 1).getTime()),
     };
   });
 
@@ -96,10 +85,10 @@ function getTimeInfo(now) {
 }
 
 function buildHeatmapMonths(year, quarterStart, diaries, todayKey) {
-  // Gom nhật ký theo ngày YYYY-MM-DD (nếu 1 ngày nhiều bài sẽ lấy bài mới nhất)
+  // Gom nhật ký theo ngày dd-mm-yyyy (nếu 1 ngày nhiều bài sẽ lấy bài mới nhất)
   const diaryByDate = {};
   for (const diary of diaries) {
-    const key = toDateKey(new Date(diary.createdAt));
+    const key = formatDate({ timestamp: diary.createdAt, format: "dd-mm-yyyy" }); // dd-mm-yyyy
     diaryByDate[key] = diary;
   }
 
@@ -112,7 +101,7 @@ function buildHeatmapMonths(year, quarterStart, diaries, todayKey) {
     const cells = Array(startOffset).fill(null);
     for (let d = 1; d <= daysInMonth; d++) {
       const dateObj = new Date(year, monthIndex, d);
-      const key = toDateKey(dateObj);
+      const key = formatDate({ timestamp: dateObj, format: "dd-mm-yyyy" });
       const diary = diaryByDate[key] || null;
       const mood = diary ? getMoodByValue(diary.mood) : null;
       const isSunday = dateObj.getDay() === 0;
@@ -133,23 +122,20 @@ function buildHeatmapMonths(year, quarterStart, diaries, todayKey) {
 
 const ProgressBar = ({ label, percent }) => (
   <div className="flex flex-col gap-1">
-    <span className="text-[11px] text-neutral-500 dark:text-zinc-400 text-center">
-      {label}
-    </span>
-    <div className="h-1.5 w-full rounded-full bg-neutral-100 dark:bg-zinc-800 overflow-hidden">
-      <div
-        className="h-full rounded-full bg-neutral-900 dark:bg-zinc-100"
-        style={{ width: `${percent}%` }}
-      />
+    <span className="text-[11px] text-neutral-500 dark:text-zinc-400 text-center">{label}</span>
+    <div className="h-1 w-full rounded-full bg-neutral-100 dark:bg-zinc-800 overflow-hidden">
+      <div className="h-full rounded-full bg-neutral-900 dark:bg-zinc-100" style={{ width: `${percent}%` }} />
     </div>
   </div>
 );
 
 const Sidebar = () => {
   const navigate = useNavigate();
-  const { googleUser } = useSettings();
+  const { googleUser, showSecond } = useSettings();
   const [now, setNow] = useState(() => new Date());
   const [selectedDiary, setSelectedDiary] = useState(null);
+  const [deletingDiary, setDeletingDiary] = useState(null);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -158,6 +144,31 @@ const Sidebar = () => {
     return () => clearInterval(timer);
   }, []);
 
+  // Phím tắt Ctrl + K (hoặc Cmd + K trên macOS) để bật/tắt hộp tìm kiếm
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setIsSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  const handleCloseSearch = useCallback(() => {
+    setIsSearchOpen(false);
+  }, []);
+
+  const handleConfirmDelete = async () => {
+    if (!deletingDiary) return;
+    await deleteDiary(deletingDiary.id);
+    if (selectedDiary?.id === deletingDiary.id) {
+      setSelectedDiary(null);
+    }
+    setDeletingDiary(null);
+  };
+
   const timeInfo = getTimeInfo(now);
 
   const quarterDiaries =
@@ -165,15 +176,7 @@ const Sidebar = () => {
       () =>
         getDiariesByDateRange(
           new Date(timeInfo.year, timeInfo.quarterStart, 1).getTime(),
-          new Date(
-            timeInfo.year,
-            timeInfo.quarterStart + 3,
-            0,
-            23,
-            59,
-            59,
-            999,
-          ).getTime(),
+          new Date(timeInfo.year, timeInfo.quarterStart + 3, 0, 23, 59, 59, 999).getTime(),
         ),
       [timeInfo.year, timeInfo.quarterStart],
     ) || [];
@@ -182,7 +185,7 @@ const Sidebar = () => {
     timeInfo.year,
     timeInfo.quarterStart,
     quarterDiaries,
-    toDateKey(now),
+    formatDate({ timestamp: now, format: "yyyy-mm-dd" }),
   );
 
   return (
@@ -203,48 +206,38 @@ const Sidebar = () => {
         )}
         <div className="min-w-0">
           <h2 className="text-base font-semibold text-neutral-900 dark:text-white truncate">
-            {googleUser?.name
-              ? `${timeInfo.greeting}, ${googleUser.name}`
-              : timeInfo.greeting}
+            {googleUser?.name ? `${timeInfo.greeting}, ${googleUser.name}` : timeInfo.greeting}
           </h2>
-          <p className="text-xs text-neutral-500 dark:text-zinc-400">
-            Hôm nay có điều gì mới mẻ không?
-          </p>
+          <p className="text-xs text-neutral-500 dark:text-zinc-400">Hôm nay có điều gì mới mẻ không?</p>
         </div>
       </div>
 
-      {/* Thanh tìm kiếm */}
-      <div className="bg-white dark:bg-zinc-900 rounded-full px-4 py-2.5 shadow-card flex items-center gap-2.5">
-        <MagnifyingGlass
-          size={18}
-          className="text-neutral-400 dark:text-zinc-500 shrink-0"
-        />
-        <input
-          type="text"
-          placeholder="Tìm kiếm nhật ký của bạn..."
-          className="w-full bg-transparent text-sm text-neutral-800 dark:text-white placeholder:text-neutral-400 dark:placeholder:text-zinc-500 placeholder:italic focus:outline-none"
-        />
-      </div>
+      {/* Thanh tìm kiếm (bấm để mở Spotlight SearchModal) */}
+      <button
+        type="button"
+        onClick={() => setIsSearchOpen(true)}
+        className="w-full bg-white dark:bg-zinc-900 rounded-full px-4 py-2.5 shadow-card flex items-center gap-2.5 hover:ring-1 hover:ring-neutral-300 dark:hover:ring-zinc-700 transition-all cursor-pointer text-left"
+      >
+        <MagnifyingGlass size={18} className="text-neutral-400 dark:text-zinc-500 shrink-0" />
+        <span className="flex-1 text-sm italic text-neutral-400 dark:text-zinc-500 truncate">
+          Tìm kiếm nhật ký của bạn...
+        </span>
+        <kbd className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-zinc-800 text-neutral-500 dark:text-zinc-400 shrink-0">
+          Ctrl + K
+        </kbd>
+      </button>
 
       {/* Khung thống kê & biểu đồ cảm xúc */}
       <div className="bg-white dark:bg-zinc-900 rounded-2xl p-4 shadow-card flex flex-col gap-4">
         {/* Tiến độ năm */}
         <section className="flex flex-col gap-2">
           <div className="flex items-center justify-between text-sm">
-            <span className="font-semibold text-neutral-900 dark:text-white">
-              Năm {timeInfo.year}
-            </span>
-            <span className="text-neutral-500 dark:text-zinc-400">
-              {timeInfo.yearPercent}%
-            </span>
+            <span className="font-semibold text-neutral-900 dark:text-white">Năm {timeInfo.year}</span>
+            <span className="text-neutral-500 dark:text-zinc-400">{timeInfo.yearPercent}%</span>
           </div>
           <div className="grid grid-cols-3 gap-2">
             {timeInfo.monthProgress.map((item) => (
-              <ProgressBar
-                key={item.label}
-                label={item.label}
-                percent={item.percent}
-              />
+              <ProgressBar key={item.label} label={item.label} percent={item.percent} />
             ))}
           </div>
         </section>
@@ -264,35 +257,17 @@ const Sidebar = () => {
                     if (!cell) {
                       return <span key={cellIdx} className="aspect-square" />;
                     }
-                    const fallbackBg = cell.isSunday
-                      ? "bg-neutral-300 dark:bg-zinc-700"
-                      : "bg-neutral-200 dark:bg-zinc-800";
-                    const hasMoodColor = Boolean(
-                      cell.mood && cell.mood.value !== 0,
-                    );
+                    const fallbackBg = cell.isSunday ? "bg-neutral-300 dark:bg-zinc-700" : "bg-neutral-200 dark:bg-zinc-800";
+                    const hasMoodColor = Boolean(cell.mood && cell.mood.value !== 0);
                     return (
                       <button
                         key={cell.key}
                         type="button"
-                        onClick={() =>
-                          cell.diary && setSelectedDiary(cell.diary)
-                        }
-                        style={
-                          hasMoodColor
-                            ? { backgroundColor: cell.mood.hex }
-                            : undefined
-                        }
-                        className={`relative group aspect-square rounded-xs ${
-                          hasMoodColor ? "" : fallbackBg
-                        } ${
-                          cell.isToday
-                            ? "ring-1 ring-neutral-400 dark:ring-zinc-500"
-                            : ""
-                        } ${
-                          cell.diary
-                            ? "cursor-pointer hover:ring-1 hover:ring-neutral-700 dark:hover:ring-zinc-300"
-                            : "cursor-default"
-                        }`}
+                        onClick={() => cell.diary && setSelectedDiary(cell.diary)}
+                        style={hasMoodColor ? { backgroundColor: cell.mood.hex } : undefined}
+                        className={`relative group aspect-square rounded-xs ${hasMoodColor ? "" : fallbackBg} ${
+                          cell.isToday ? "ring-1 ring-neutral-400 dark:ring-zinc-500" : ""
+                        } ${cell.diary ? "cursor-pointer hover:ring-1 hover:ring-neutral-700 dark:hover:ring-zinc-300" : "cursor-default"}`}
                       >
                         <span className="hidden group-hover:flex items-center gap-1.5 absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-30 pointer-events-none whitespace-nowrap bg-neutral-900 text-white text-[10px] font-medium px-2 py-1 rounded-md shadow-md">
                           <span>{cell.dateLabel}</span>
@@ -300,10 +275,7 @@ const Sidebar = () => {
                             <>
                               <span className="text-neutral-400">•</span>
                               {hasMoodColor && (
-                                <span
-                                  className="w-2 h-2 rounded-full shrink-0"
-                                  style={{ backgroundColor: cell.mood.hex }}
-                                />
+                                <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: cell.mood.hex }} />
                               )}
                               <span>{cell.mood.label}</span>
                             </>
@@ -321,55 +293,33 @@ const Sidebar = () => {
         {/* Tiến độ ngày */}
         <section className="flex flex-col gap-2">
           <div className="flex items-center justify-between text-sm">
-            <span className="font-semibold text-neutral-900 dark:text-white">
-              {timeInfo.dateStr}
-            </span>
+            <span className="font-semibold text-neutral-900 dark:text-white">{timeInfo.dateStr}</span>
             <span className="font-semibold text-neutral-900 dark:text-white tabular-nums">
-              {timeInfo.hourStr}:{timeInfo.minuteStr}:{timeInfo.secondStr}{" "}
-              {timeInfo.periodLabel}
+              {timeInfo.hourStr}:{timeInfo.minuteStr} {showSecond ? <span className="opacity-50">{timeInfo.secondStr}</span> : ""}
             </span>
           </div>
           <div className="grid grid-cols-3 gap-2">
             {timeInfo.dayProgress.map((item) => (
-              <ProgressBar
-                key={item.label}
-                label={item.label}
-                percent={item.percent}
-              />
+              <ProgressBar key={item.label} label={item.label} percent={item.percent} />
             ))}
           </div>
         </section>
 
         {/* Trích dẫn */}
         <p className="text-[11px] italic text-neutral-500 dark:text-zinc-400 text-center leading-relaxed px-2">
-          Không cần mỗi ngày đều trở nên phi thường. Chỉ cần đừng để bản thân
-          ngừng khám phá những điều bình thường
+          Có những ngày không cần rực rỡ, chỉ cần đủ bình yên để lắng nghe chính mình.
         </p>
       </div>
 
       {/* Nhóm nút thao tác */}
       <div className="bg-white dark:bg-zinc-900 rounded-2xl p-4 shadow-card flex flex-col gap-2">
-        <Button
-          icon={<PencilSimple size={16} />}
-          onClick={() => navigate("/write")}
-          className="w-full"
-        >
+        <Button icon={<PencilSimple size={16} />} onClick={() => navigate("/write")} className="w-full">
           Viết nhật ký mới
         </Button>
-        <Button
-          icon={<SparkleIcon size={16} />}
-          onClick={() => navigate("/summary")}
-          className="w-full"
-          variant="secondary"
-        >
+        <Button icon={<SparkleIcon size={16} />} onClick={() => navigate("/summary")} className="w-full" variant="secondary">
           Trích xuất nhật ký
         </Button>
-        <Button
-          icon={<GearIcon size={16} />}
-          onClick={() => navigate("/settings")}
-          className="w-full"
-          variant="secondary"
-        >
+        <Button icon={<GearIcon size={16} />} onClick={() => navigate("/settings")} className="w-full" variant="secondary">
           Cài đặt
         </Button>
       </div>
@@ -380,7 +330,7 @@ const Sidebar = () => {
         title={
           selectedDiary ? (
             <span className="inline-flex items-center gap-2 text-sm">
-              <span>{formatDiaryDate(selectedDiary.createdAt)}</span>
+              <span>{formatDate({ timestamp: selectedDiary.createdAt })}</span>
               <span className="text-neutral-300 dark:text-zinc-600">•</span>
               <span className="inline-flex items-center gap-1.5 font-medium text-neutral-700 dark:text-zinc-200">
                 <span
@@ -399,6 +349,9 @@ const Sidebar = () => {
         footer={
           selectedDiary && (
             <>
+              <Button variant="danger" icon={<Trash size={16} />} onClick={() => setDeletingDiary(selectedDiary)}>
+                Xóa nhật ký
+              </Button>
               <Button
                 variant="secondary"
                 icon={<PencilSimple size={16} />}
@@ -417,6 +370,32 @@ const Sidebar = () => {
       >
         {selectedDiary && <DiaryViewer content={selectedDiary.content} />}
       </DiarySheet>
+
+      <Popup
+        isOpen={Boolean(deletingDiary)}
+        onClose={() => setDeletingDiary(null)}
+        title="Xóa nhật ký"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setDeletingDiary(null)}>
+              Hủy
+            </Button>
+            <Button variant="danger" onClick={handleConfirmDelete}>
+              Xóa
+            </Button>
+          </>
+        }
+      >
+        <p className="text-sm text-neutral-600 dark:text-zinc-400">
+          Bạn có chắc muốn xóa nhật ký ngày{" "}
+          <span className="font-medium text-neutral-900 dark:text-white">
+            {deletingDiary ? formatDate({ timestamp: deletingDiary.createdAt }) : ""}
+          </span>
+          ? Hành động này không thể hoàn tác.
+        </p>
+      </Popup>
+
+      <SearchModal isOpen={isSearchOpen} onClose={handleCloseSearch} />
     </aside>
   );
 };

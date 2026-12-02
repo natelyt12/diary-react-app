@@ -7,9 +7,7 @@ const TOKEN_TTL_MS = 50 * 60 * 1000; // Token Google sống ~60 phút, lưu 50 p
 
 function readSavedGoogleAuth() {
   try {
-    const saved = JSON.parse(
-      localStorage.getItem(GOOGLE_AUTH_STORAGE_KEY) || "null",
-    );
+    const saved = JSON.parse(localStorage.getItem(GOOGLE_AUTH_STORAGE_KEY) || "null");
     if (!saved?.token || Date.now() >= saved.expiresAt) {
       localStorage.removeItem(GOOGLE_AUTH_STORAGE_KEY);
       return null;
@@ -23,10 +21,12 @@ function readSavedGoogleAuth() {
 export const ThemeContext = createContext({});
 
 export function SettingProvider({ children }) {
-  const [theme, setTheme] = useState(
-    () => localStorage.getItem("theme") || THEME_OPTIONS[0].id,
-  );
+  const [theme, setTheme] = useState(() => localStorage.getItem("theme") || THEME_OPTIONS[0].id);
   const [googleAuth, setGoogleAuth] = useState(readSavedGoogleAuth);
+  const [showSecond, setShowSecond] = useState(() => {
+    const saved = localStorage.getItem("showSecond");
+    return saved === null ? true : saved === "true";
+  });
   const googleToken = googleAuth?.token || null;
   const googleUser = googleAuth?.user || null;
 
@@ -59,8 +59,9 @@ export function SettingProvider({ children }) {
 
   useEffect(() => {
     localStorage.setItem("theme", theme);
+    localStorage.setItem("showSecond", showSecond);
     document.documentElement.dataset.theme = theme;
-  }, [theme]);
+  }, [theme, showSecond]);
 
   return (
     <ThemeContext.Provider
@@ -71,6 +72,8 @@ export function SettingProvider({ children }) {
         googleUser,
         handleLoginGoogle,
         handleLogoutGoogle,
+        showSecond,
+        setShowSecond,
       }}
     >
       {children}
