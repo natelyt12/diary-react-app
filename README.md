@@ -1,51 +1,86 @@
-# Personal Diary App
+# Personal Diary App (`wrapped journal`)
 
-A local-first personal diary web application built with React and Vite. Data is persisted securely and offline directly in the browser using IndexedDB.
+A local-first personal diary web application built with React and Vite. Data is persisted securely and offline directly in the browser using IndexedDB (`JournalDB` via Dexie.js), with optional cloud backup and restore to Google Drive (`appDataFolder`).
+
+## Features
+
+- **Rich Text Diary Editor**: Built with Tiptap (`StarterKit`, `Image`, `Placeholder`), mood level selection, and automatic client-side image compression before saving.
+- **Dashboard & Timeline**: View entries chronologically (`DiarySheet` paper-stack cards), open full entries in an animated `Popup` (`DiaryViewer`), edit, or delete entries.
+- **Spotlight Search (`Ctrl+K`)**: Quickly search through diary entries from the Timeline.
+- **Sidebar Analytics & Quarter Navigation**: Live clock and greeting, year/month/day progress bars, and a quarterly mood heatmap calendar with previous/next quarter navigation.
+- **Journal Summary Export (`/summary`)**: Extract and compact diary entries within a date range into token-friendly plain text (`.txt` download or copy to clipboard) for external AI summarization (ChatGPT, Gemini, etc.).
+- **Settings & Customization (`/settings`)**:
+  - Light / Dark Mode (`zinc` theme).
+  - Custom nickname, clock seconds toggle, and custom wallpaper stored in IndexedDB.
+  - Local JSON export / import.
+  - Google OAuth sign-in and backup / restore via Google Drive `appDataFolder`.
 
 ## Tech Stack
 
-- Core Framework: React 19, Vite
-- Styling: Tailwind CSS v4 (@tailwindcss/vite)
-- Font: Open Sans
-- Icons: Phosphor Icons (@phosphor-icons/react)
-- Rich Text Editor: Tiptap (@tiptap/react, @tiptap/starter-kit, @tiptap/pm)
-- Animation: Motion (motion)
-- Local Database: IndexedDB via Dexie.js (dexie, dexie-react-hooks)
-- Package Manager: pnpm
+- **Core Framework**: React 19, Vite 8, React Router DOM v7
+- **Styling**: Tailwind CSS v4 (`@tailwindcss/vite`)
+- **Fonts**: Google Sans & Source Serif 4
+- **Icons**: Phosphor Icons (`@phosphor-icons/react`)
+- **Rich Text Editor**: Tiptap (`@tiptap/react`, `@tiptap/starter-kit`, `@tiptap/extension-image`, `@tiptap/extension-placeholder`, `@tiptap/pm`)
+- **Animation**: Motion (`motion`)
+- **Local Database**: IndexedDB via Dexie.js (`dexie`, `dexie-react-hooks`)
+- **Cloud Backup**: Google Identity Services & Google Drive REST API (`drive.appdata`)
+- **Package Manager**: pnpm
+
+## Routes
+
+- `/` — Dashboard (Sidebar + Timeline)
+- `/write` — Create a new diary entry or edit an existing one (`?id=...`)
+- `/summary` — Extract diary entries by date range
+- `/settings` — Appearance, wallpaper, local export/import, and Google Drive backup
 
 ## Folder Structure
-
-Current project structure:
 
 ```
 react_ck/
 ├── public/
-│   ├── favicon.svg
-│   └── icons.svg
 ├── src/
 │   ├── components/
+│   │   ├── editor/
+│   │   │   ├── DiaryEditor.jsx
+│   │   │   ├── DiaryViewer.jsx
+│   │   │   └── Toolbar.jsx
 │   │   ├── interface/
-│   │   │   └── Button.jsx
+│   │   │   ├── Button.jsx
+│   │   │   ├── DiarySheet.jsx
+│   │   │   ├── Popup.jsx
+│   │   │   ├── Toggle.jsx
+│   │   │   └── WallpaperBackground.jsx
 │   │   └── section/
 │   │       ├── Sidebar.jsx
 │   │       └── Timeline.jsx
+│   ├── constants/
+│   │   ├── appearance.js
+│   │   └── moodLevels.js
+│   ├── context/
+│   │   └── SettingContext.jsx
 │   ├── pages/
-│   │   └── dashboard.jsx
-│   ├── temp/
-│   │   ├── button_showcase.jsx
-│   │   ├── mood_level.js
-│   │   ├── sample_data_structure.js
-│   │   └── sample_data_structure.json
+│   │   ├── dashboard.jsx
+│   │   ├── settings.jsx
+│   │   ├── summary.jsx
+│   │   └── write.jsx
+│   ├── services/
+│   │   ├── diaryService.js
+│   │   ├── googleAuthService.js
+│   │   ├── googleDriveServices.js
+│   │   └── wallpaperService.js
+│   ├── utils/
+│   │   ├── date.js
+│   │   └── image.js
+│   ├── temp/                # Dev utilities, seed scripts, and Playwright verification scripts
 │   ├── App.css
 │   ├── App.jsx
+│   ├── db.js
 │   └── main.jsx
-├── .gitignore
-├── eslint.config.js
 ├── index.html
 ├── package.json
 ├── pnpm-lock.yaml
-├── vite.config.js
-└── README.md
+└── vite.config.js
 ```
 
 ## Getting Started
@@ -53,17 +88,23 @@ react_ck/
 1. Install dependencies:
 
 ```bash
-npm install
+pnpm install
 ```
 
-2. Start the local development server:
+2. (Optional) Configure Google Drive backup by adding a `.env` file at the project root:
 
-```bash
-npm run dev
+```env
+VITE_GOOGLE_CLIENT_ID=your_google_oauth_client_id
 ```
 
-3. Build for production:
+3. Start the local development server:
 
 ```bash
-npm run build
+pnpm dev
+```
+
+4. Build for production:
+
+```bash
+pnpm build
 ```
