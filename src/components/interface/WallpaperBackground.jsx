@@ -1,13 +1,12 @@
 import { useEffect, useMemo } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "../../db";
+import { useSettings } from "../../context/SettingContext";
 
 // Hiển thị hình nền toàn màn hình đọc từ IndexedDB (bảng settings, key "bg_wallpaper")
 const WallpaperBackground = () => {
-  const wallpaperRecord = useLiveQuery(
-    () => db.settings.get("bg_wallpaper"),
-    [],
-  );
+  const { showWallpaper } = useSettings();
+  const wallpaperRecord = useLiveQuery(() => (showWallpaper ? db.settings.get("bg_wallpaper") : null), [showWallpaper]);
 
   // Chuyển File/Blob thành blob URL tạm; dùng useMemo để không tạo URL mới mỗi lần re-render
   const wallpaperUrl = useMemo(() => {
@@ -20,7 +19,7 @@ const WallpaperBackground = () => {
     return () => URL.revokeObjectURL(wallpaperUrl);
   }, [wallpaperUrl]);
 
-  if (!wallpaperUrl) return null;
+  if (!showWallpaper || !wallpaperUrl) return null;
 
   return (
     <div
@@ -28,7 +27,7 @@ const WallpaperBackground = () => {
       style={{ backgroundImage: `url(${wallpaperUrl})` }}
       aria-hidden="true"
     >
-      <div className="absolute inset-0 bg-neutral-50/75 dark:bg-zinc-950/75 backdrop-blur-[2px]" />
+      <div className="absolute inset-0 bg-neutral-50/75 dark:bg-zinc-950/75" />
     </div>
   );
 };

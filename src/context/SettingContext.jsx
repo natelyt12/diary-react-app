@@ -2,8 +2,25 @@ import { createContext, useContext, useState, useEffect } from "react";
 import { THEME_OPTIONS } from "../constants/appearance";
 import { reqGoogleAccessToken } from "../services/googleAuthService";
 
+const APP_SETTINGS_STORAGE_KEY = "appSettings";
 const GOOGLE_AUTH_STORAGE_KEY = "googleAuth";
 const TOKEN_TTL_MS = 50 * 60 * 1000; // Token Google sống ~60 phút, lưu 50 phút để tránh hết hạn giữa chừng
+
+const DEFAULT_SETTINGS = {
+  theme: THEME_OPTIONS[0].id,
+  showSecond: true,
+  showWallpaper: false,
+  nickname: "",
+};
+
+function readSavedSettings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(APP_SETTINGS_STORAGE_KEY) || "null");
+    return saved && typeof saved === "object" ? { ...DEFAULT_SETTINGS, ...saved } : DEFAULT_SETTINGS;
+  } catch {
+    return DEFAULT_SETTINGS;
+  }
+}
 
 function readSavedGoogleAuth() {
   try {
@@ -21,14 +38,17 @@ function readSavedGoogleAuth() {
 export const ThemeContext = createContext({});
 
 export function SettingProvider({ children }) {
-  const [theme, setTheme] = useState(() => localStorage.getItem("theme") || THEME_OPTIONS[0].id);
+  const [settings, setSettings] = useState(readSavedSettings);
   const [googleAuth, setGoogleAuth] = useState(readSavedGoogleAuth);
-  const [showSecond, setShowSecond] = useState(() => {
-    const saved = localStorage.getItem("showSecond");
-    return saved === null ? true : saved === "true";
-  });
   const googleToken = googleAuth?.token || null;
   const googleUser = googleAuth?.user || null;
+
+  const updateSetting = (key, value) => {
+    setSettings((prev) => ({
+      ...prev,
+      [key]: typeof value === "function" ? value(prev[key]) : value,
+    }));
+  };
 
   const handleLoginGoogle = async () => {
     const token = await reqGoogleAccessToken();
@@ -58,22 +78,25 @@ export function SettingProvider({ children }) {
   };
 
   useEffect(() => {
-    localStorage.setItem("theme", theme);
-    localStorage.setItem("showSecond", showSecond);
-    document.documentElement.dataset.theme = theme;
-  }, [theme, showSecond]);
+    localStorage.setItem(APP_SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+    document.documentElement.dataset.theme = settings.theme;
+  }, [settings]);
 
   return (
     <ThemeContext.Provider
       value={{
-        theme,
-        setTheme,
+        theme: settings.theme,
+        setTheme: (value) => updateSetting("theme", value),
         googleToken,
         googleUser,
         handleLoginGoogle,
         handleLogoutGoogle,
-        showSecond,
-        setShowSecond,
+        showSecond: settings.showSecond,
+        setShowSecond: (value) => updateSetting("showSecond", value),
+        showWallpaper: settings.showWallpaper,
+        setShowWallpaper: (value) => updateSetting("showWallpaper", value),
+        nickname: settings.nickname,
+        setNickname: (value) => updateSetting("nickname", value),
       }}
     >
       {children}

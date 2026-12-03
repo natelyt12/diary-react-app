@@ -14,7 +14,20 @@ import { db } from "../db";
 import { deleteWallpaper, saveWallpaper } from "../services/wallpaperService";
 const Settings = () => {
   const navigate = useNavigate();
-  const { theme, setTheme, googleToken, googleUser, handleLoginGoogle, handleLogoutGoogle, showSecond, setShowSecond } = useSettings();
+  const {
+    theme,
+    setTheme,
+    googleToken,
+    googleUser,
+    handleLoginGoogle,
+    handleLogoutGoogle,
+    showSecond,
+    setShowSecond,
+    showWallpaper,
+    setShowWallpaper,
+    nickname,
+    setNickname,
+  } = useSettings();
   const [message, setMessage] = useState("");
   const [isSyncing, setIsSyncing] = useState(false);
   const [confirmRestoreDialog, setConfirmRestoreDialog] = useState(false);
@@ -31,6 +44,7 @@ const Settings = () => {
       return;
     }
     await saveWallpaper(file);
+    setShowWallpaper(true);
     e.target.value = "";
   };
 
@@ -136,7 +150,6 @@ const Settings = () => {
             <p className="opacity-70">Cài đặt chung</p>
             {/* theme switcher */}
             <div className="flex items-center justify-between">
-              {" "}
               <div>
                 <label htmlFor="theme_switcher" className="text-sm font-medium text-neutral-900 dark:text-white cursor-pointer">
                   Giao diện tối
@@ -144,22 +157,46 @@ const Settings = () => {
                 <p className="text-xs text-neutral-500 dark:text-zinc-400 mt-0.5">Giảm độ chói khi sử dụng vào ban đêm</p>
               </div>
               <Toggle id="theme_switcher" checked={theme === "dark"} onChange={(e) => setTheme(e.target.checked ? "dark" : "light")} />
-            </div>{" "}
+            </div>
             {/* show second */}
             <div className="flex items-center justify-between">
-              {" "}
               <div>
                 <label htmlFor="second_toggle" className="text-sm font-medium text-neutral-900 dark:text-white cursor-pointer">
                   Hiển thị giây trên đồng hồ
                 </label>
               </div>
               <Toggle id="second_toggle" checked={showSecond === true} onChange={(e) => setShowSecond(e.target.checked ? true : false)} />
-            </div>{" "}
+            </div>
+            <div className="flex items-center justify-between">
+              <div>
+                <label htmlFor="nickname_input" className="text-sm font-medium text-neutral-900 dark:text-white cursor-pointer">
+                  Tên gợi nhớ
+                </label>
+              </div>
+              <input
+                id="nickname_input"
+                className="w-full sm:w-56 px-3 py-1.5 text-sm rounded-lg border border-neutral-200 dark:border-zinc-700 bg-neutral-50 dark:bg-zinc-800 text-neutral-900 dark:text-white placeholder:text-neutral-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-neutral-400 dark:focus:ring-zinc-600"
+                type="text"
+                maxLength={30}
+                placeholder={googleUser?.name || "Điền tên gợi nhớ của bạn"}
+                value={nickname}
+                onChange={(e) => setNickname(e.target.value)}
+              />
+            </div>
           </div>
           {/* Wallpaper */}
 
           <div className="shadow-card px-4 py-3.5 bg-white dark:bg-zinc-900 rounded-xl flex flex-col gap-4">
             <p className="opacity-70">Hình nền</p>
+            <div className="flex items-center justify-between">
+              <div>
+                <label htmlFor="wallpaper_toggle" className="text-sm font-medium text-neutral-900 dark:text-white cursor-pointer">
+                  Hiển thị hình nền
+                </label>
+                <p className="text-xs text-neutral-500 dark:text-zinc-400 mt-0.5">Tạm ẩn hình nền mà không cần xóa ảnh đã chọn</p>
+              </div>
+              <Toggle id="wallpaper_toggle" checked={showWallpaper} onChange={(e) => setShowWallpaper(e.target.checked)} />
+            </div>
             <div className="flex items-center gap-2 justify-between">
               <p className="text-sm text-neutral-500 dark:text-zinc-400 mt-0.5">
                 {wallpaperImage?.value ? `Đang chọn: ${wallpaperImage.value.name}` : "Chưa đặt hình nền"}

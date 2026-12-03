@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { useEditorState } from "@tiptap/react";
+import { resizeImageToDataUrl } from "../../utils/image";
 import {
   TextB,
   TextItalic,
@@ -50,16 +51,17 @@ const Toolbar = ({ editor }) => {
     }
   };
 
-  const handleImageUpload = (e) => {
+  const handleImageUpload = async (e) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      editor.chain().focus().setImage({ src: reader.result }).run();
-    };
-    reader.readAsDataURL(file);
-    e.target.value = "";
+    try {
+      const dataUrl = await resizeImageToDataUrl(file);
+      editor.chain().focus().setImage({ src: dataUrl }).run();
+    } catch (err) {
+      console.error("Lỗi xử lý ảnh:", err);
+    }
   };
 
   const tools = [

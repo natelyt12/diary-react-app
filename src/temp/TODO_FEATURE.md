@@ -4,7 +4,7 @@
 
 - [x] Thiết kế schema bảng nhật ký trong DexieJS (`id, mood, content, plainText, createdAt, updatedAt`)
 - [x] Viết các hàm CRUD: thêm, lấy danh sách, lọc theo khoảng ngày, sửa, xóa nhật ký (`diaryService.js`)
-- [ ] **IN PROGRESS** Đọc/lưu cài đặt cá nhân hóa (đã có `SettingContext` lưu `theme` qua `localStorage`; còn thiếu tên người dùng, font chữ, hình nền...)
+- [ ] **IN PROGRESS** Đọc/lưu cài đặt cá nhân hóa (đã có `SettingContext` lưu `theme`, `showSecond`, `googleAuth` qua `localStorage` và `db.settings` lưu `bg_wallpaper`; còn thiếu tên người dùng cục bộ, font chữ...)
 
 ## 2. Trang Viết / Sửa nhật ký (`/write`)
 
@@ -20,7 +20,7 @@
 - [x] Hiển thị danh sách nhật ký từ DB theo dòng thời gian (nhóm theo tháng có sticky header, ngày giờ, nhãn + màu cảm xúc, phân trang `"Xem thêm"`)
 - [x] Render nội dung nhật ký (`DiaryViewer` read-only Tiptap) kèm ảnh đính kèm và `DiarySheet` xem toàn bộ
 - [x] Nút Sửa và Xóa trên từng thẻ nhật ký (kèm `Popup` xác nhận khi xóa)
-- [ ] Thanh tìm kiếm nhật ký theo nội dung (đã có ô input ở `Sidebar`, chưa nối logic lọc)
+- [x] Thanh tìm kiếm nhật ký theo nội dung (`SearchModal` kiểu Spotlight `Ctrl + K`, lọc theo từ khóa, năm, tháng, cảm xúc)
 
 ## 4. Sidebar
 
@@ -41,11 +41,11 @@
 ## 6. Trang Cài đặt (`/settings`)
 
 - [x] Đổi theme Sáng / Tối (`SettingContext` + `Toggle` + hỗ trợ `dark:` toàn app)
-- [ ] **IN PROGRESS** Giao diện trang `/settings` (đã có phần chuyển Giao diện tối, cần bổ sung các mục cài đặt khác)
-- [ ] Đổi tên người dùng & avatar hiển thị ở Sidebar
+- [ ] **IN PROGRESS** Giao diện trang `/settings` (đã có Giao diện tối, Hiển thị giây, Hình nền, Sao lưu & Khôi phục Google Drive; cần bổ sung các mục cài đặt khác)
+- [ ] Đổi tên người dùng & avatar hiển thị ở Sidebar (hiện lấy từ tài khoản Google khi đăng nhập, chưa có mục tự nhập thủ công)
 - [ ] Đổi font chữ cho nội dung nhật ký
-- [ ] Đổi hình nền của ứng dụng
-- [ ] Xuất dữ liệu (`Export JSON`) và Nhập dữ liệu (`Import JSON`) để sao lưu
+- [x] Đổi hình nền của ứng dụng (`WallpaperBackground` + lưu ảnh vào IndexedDB `db.settings`)
+- [ ] Xuất dữ liệu (`Export JSON`) và Nhập dữ liệu (`Import JSON`) để sao lưu (đã có sao lưu/khôi phục qua Google Drive, chưa có tải/nhập file JSON trực tiếp)
 - [ ] _(Cân nhắc)_ Đặt mật khẩu khóa ứng dụng trước khi xem/viết nhật ký
 
 ## 7. Hoàn thiện chung

@@ -198,7 +198,7 @@ const Timeline = () => {
       </Popup>
 
       {!diaries ? null : diaries.length === 0 ? (
-        <div className="md:mt-6 bg-white p-10 shadow-card flex rounded-xl flex-col items-center justify-center text-center min-h-80">
+        <div className="md:mt-6 bg-white dark:bg-zinc-900 p-10 shadow-card flex rounded-xl flex-col items-center justify-center text-center min-h-80">
           <div className="w-12 h-12 rounded-full bg-neutral-100 dark:bg-zinc-800 flex items-center justify-center text-neutral-400 dark:text-zinc-500 mb-3">
             <BookOpenText size={24} />
           </div>

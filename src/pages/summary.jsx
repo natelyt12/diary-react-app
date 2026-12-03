@@ -43,18 +43,22 @@ const Summary = () => {
     const formatted = diaries
       .map((diary) => {
         const dateLabel = formatDate({ timestamp: diary.createdAt });
-        const moodLabel = getMoodByValue(diary.mood).label;
-        const text =
-          diary.plainText ||
-          extractPlainText(diary.content) ||
-          "(Nhật ký chỉ có hình ảnh)";
+        const mood = getMoodByValue(diary.mood);
+        const moodPart = mood.value !== 0 ? `|${mood.label}` : "";
+        const rawText =
+          diary.plainText || extractPlainText(diary.content) || "[ảnh]";
+        // Gom khoảng trắng & dòng trống thừa để giảm token đầu vào cho AI
+        const compactText = rawText
+          .replace(/[ \t]+/g, " ")
+          .replace(/\n{2,}/g, "\n")
+          .trim();
 
-        return `[${dateLabel}] - Cảm xúc: ${moodLabel}\n${text}`;
+        return `[${dateLabel}${moodPart}] ${compactText}`;
       })
-      .join("\n\n----------------------------------------\n\n");
+      .join("\n");
 
     const formatInputDate = (dateStr) => dateStr.split("-").reverse().join("/"); // yyyy-mm-dd => dd/mm/yyyy
-    const header = `Đây là toàn bộ nhật ký từ ${formatInputDate(startDate)} đến ${formatInputDate(endDate)} của tôi:\n\n`;
+    const header = `Nhật ký ${formatInputDate(startDate)}-${formatInputDate(endDate)} (${diaries.length}):\n`;
 
     setReport(header + formatted);
     setIsEmptyResult(false);

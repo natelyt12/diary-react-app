@@ -1,12 +1,20 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
-import { GearIcon, MagnifyingGlass, PencilSimple, SparkleIcon, Trash, User } from "@phosphor-icons/react";
+import {
+  GearIcon,
+  PencilSimple,
+  SparkleIcon,
+  Trash,
+  User,
+  CaretLeftIcon,
+  CaretRightIcon,
+  CaretDoubleRightIcon,
+} from "@phosphor-icons/react";
 import Button from "../interface/Button";
 import DiarySheet from "../interface/DiarySheet";
 import Popup from "../interface/Popup";
 import DiaryViewer from "../editor/DiaryViewer";
-import SearchModal from "./SearchModal";
 import { getMoodByValue } from "../../constants/moodLevels";
 import { useSettings } from "../../context/SettingContext";
 import { deleteDiary, getDiariesByDateRange } from "../../services/diaryService";
@@ -84,6 +92,12 @@ function getTimeInfo(now) {
   };
 }
 
+function getQuarterCenterDate(date) {
+  const quarterIndex = Math.floor(date.getMonth() / 3); // 0, 1, 2, 3
+  const centerMonth = quarterIndex * 3 + 1; // 1 (T2), 4 (T5), 7 (T8), 10 (T11)
+  return new Date(date.getFullYear(), centerMonth, 1);
+}
+
 function buildHeatmapMonths(year, quarterStart, diaries, todayKey) {
   // Gom nhật ký theo ngày dd-mm-yyyy (nếu 1 ngày nhiều bài sẽ lấy bài mới nhất)
   const diaryByDate = {};
@@ -115,6 +129,10 @@ function buildHeatmapMonths(year, quarterStart, diaries, todayKey) {
         mood,
       });
     }
+    // tránh ôm height ở bên dưới khi tháng không có các ngày cuối cùng bị hàng lẻ
+    while (cells.length < 42) {
+      cells.push(null);
+    }
 
     return { monthIndex, cells };
   });
@@ -131,33 +149,18 @@ const ProgressBar = ({ label, percent }) => (
 
 const Sidebar = () => {
   const navigate = useNavigate();
-  const { googleUser, showSecond } = useSettings();
+  const { googleUser, showSecond, nickname } = useSettings();
   const [now, setNow] = useState(() => new Date());
   const [selectedDiary, setSelectedDiary] = useState(null);
   const [deletingDiary, setDeletingDiary] = useState(null);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [viewCenterDate, setViewCenterDate] = useState(() => getQuarterCenterDate(new Date()));
+  const displayName = nickname.trim() || googleUser?.name;
 
   useEffect(() => {
     const timer = setInterval(() => {
       setNow(new Date());
     }, 1000);
     return () => clearInterval(timer);
-  }, []);
-
-  // Phím tắt Ctrl + K (hoặc Cmd + K trên macOS) để bật/tắt hộp tìm kiếm
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setIsSearchOpen((prev) => !prev);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
-
-  const handleCloseSearch = useCallback(() => {
-    setIsSearchOpen(false);
   }, []);
 
   const handleConfirmDelete = async () => {
@@ -171,19 +174,34 @@ const Sidebar = () => {
 
   const timeInfo = getTimeInfo(now);
 
+  const currentCenterDate = getQuarterCenterDate(now);
+  const viewYear = viewCenterDate.getFullYear();
+  const centerMonth = viewCenterDate.getMonth(); // 1, 4, 7, hoặc 10
+  const viewQuarter = Math.floor(centerMonth / 3) + 1;
+  const quarterMonths = [centerMonth - 1, centerMonth, centerMonth + 1];
+  const canGoNext = viewCenterDate.getTime() < currentCenterDate.getTime();
+
+  // Tính % năm và % 3 tháng theo năm/quý đang xem (năm trước sẽ tự ra 100%)
+  const viewYearPercent = calcPercent(now.getTime(), new Date(viewYear, 0, 1).getTime(), new Date(viewYear + 1, 0, 1).getTime());
+
+  const viewMonthProgress = quarterMonths.map((m) => ({
+    label: `Tháng ${m + 1}`,
+    percent: calcPercent(now.getTime(), new Date(viewYear, m, 1).getTime(), new Date(viewYear, m + 1, 1).getTime()),
+  }));
+
   const quarterDiaries =
     useLiveQuery(
       () =>
         getDiariesByDateRange(
-          new Date(timeInfo.year, timeInfo.quarterStart, 1).getTime(),
-          new Date(timeInfo.year, timeInfo.quarterStart + 3, 0, 23, 59, 59, 999).getTime(),
+          new Date(viewYear, centerMonth - 1, 1).getTime(),
+          new Date(viewYear, centerMonth + 2, 0, 23, 59, 59, 999).getTime(),
         ),
-      [timeInfo.year, timeInfo.quarterStart],
+      [viewYear, centerMonth],
     ) || [];
 
   const heatmapMonths = buildHeatmapMonths(
-    timeInfo.year,
-    timeInfo.quarterStart,
+    viewYear,
+    quarterMonths[0],
     quarterDiaries,
     formatDate({ timestamp: now, format: "yyyy-mm-dd" }),
   );
@@ -206,37 +224,60 @@ const Sidebar = () => {
         )}
         <div className="min-w-0">
           <h2 className="text-base font-semibold text-neutral-900 dark:text-white truncate">
-            {googleUser?.name ? `${timeInfo.greeting}, ${googleUser.name}` : timeInfo.greeting}
+            {googleUser?.name ? `${timeInfo.greeting}, ${displayName}` : timeInfo.greeting}
           </h2>
           <p className="text-xs text-neutral-500 dark:text-zinc-400">Hôm nay có điều gì mới mẻ không?</p>
         </div>
       </div>
-
-      {/* Thanh tìm kiếm (bấm để mở Spotlight SearchModal) */}
-      <button
-        type="button"
-        onClick={() => setIsSearchOpen(true)}
-        className="w-full bg-white dark:bg-zinc-900 rounded-full px-4 py-2.5 shadow-card flex items-center gap-2.5 hover:ring-1 hover:ring-neutral-300 dark:hover:ring-zinc-700 transition-all cursor-pointer text-left"
-      >
-        <MagnifyingGlass size={18} className="text-neutral-400 dark:text-zinc-500 shrink-0" />
-        <span className="flex-1 text-sm italic text-neutral-400 dark:text-zinc-500 truncate">
-          Tìm kiếm nhật ký của bạn...
-        </span>
-        <kbd className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-zinc-800 text-neutral-500 dark:text-zinc-400 shrink-0">
-          Ctrl + K
-        </kbd>
-      </button>
 
       {/* Khung thống kê & biểu đồ cảm xúc */}
       <div className="bg-white dark:bg-zinc-900 rounded-2xl p-4 shadow-card flex flex-col gap-4">
         {/* Tiến độ năm */}
         <section className="flex flex-col gap-2">
           <div className="flex items-center justify-between text-sm">
-            <span className="font-semibold text-neutral-900 dark:text-white">Năm {timeInfo.year}</span>
-            <span className="text-neutral-500 dark:text-zinc-400">{timeInfo.yearPercent}%</span>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setViewCenterDate((prev) => new Date(prev.getFullYear(), prev.getMonth() - 3, 1))}
+                className="p-1 rounded-md text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 dark:text-zinc-400 dark:hover:text-white dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                aria-label="Quý trước"
+              >
+                <CaretLeftIcon size={14} weight="bold" />
+              </button>
+              <span className="font-semibold text-neutral-900 dark:text-white">
+                Năm {viewYear} <span className="font-normal text-neutral-500 dark:text-zinc-400">- Quý {viewQuarter}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  setViewCenterDate((prev) => {
+                    const next = new Date(prev.getFullYear(), prev.getMonth() + 3, 1);
+                    return next.getTime() > currentCenterDate.getTime() ? currentCenterDate : next;
+                  })
+                }
+                disabled={!canGoNext}
+                className="p-1 rounded-md text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 dark:text-zinc-400 dark:hover:text-white dark:hover:bg-zinc-800 transition-colors disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                aria-label="Quý sau"
+              >
+                <CaretRightIcon size={14} weight="bold" />
+              </button>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="text-neutral-500 dark:text-zinc-400">{viewYearPercent}%</span>
+              <button
+                type="button"
+                onClick={() => setViewCenterDate(currentCenterDate)}
+                disabled={!canGoNext}
+                title="Quay về quý hiện tại"
+                aria-label="Quay về quý hiện tại"
+                className="p-1 rounded-md text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 dark:text-zinc-400 dark:hover:text-white dark:hover:bg-zinc-800 transition-colors disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+              >
+                <CaretDoubleRightIcon size={14} weight="bold" />
+              </button>
+            </div>
           </div>
           <div className="grid grid-cols-3 gap-2">
-            {timeInfo.monthProgress.map((item) => (
+            {viewMonthProgress.map((item) => (
               <ProgressBar key={item.label} label={item.label} percent={item.percent} />
             ))}
           </div>
@@ -394,8 +435,6 @@ const Sidebar = () => {
           ? Hành động này không thể hoàn tác.
         </p>
       </Popup>
-
-      <SearchModal isOpen={isSearchOpen} onClose={handleCloseSearch} />
     </aside>
   );
 };
