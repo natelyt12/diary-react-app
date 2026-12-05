@@ -41,11 +41,10 @@
 ## 6. Trang Cài đặt (`/settings`)
 
 - [x] Đổi theme Sáng / Tối (`SettingContext` + `Toggle` + hỗ trợ `dark:` toàn app)
-- [ ] **IN PROGRESS** Giao diện trang `/settings` (đã có Giao diện tối, Hiển thị giây, Hình nền, Sao lưu & Khôi phục Google Drive; cần bổ sung các mục cài đặt khác)
-- [ ] Đổi tên người dùng & avatar hiển thị ở Sidebar (hiện lấy từ tài khoản Google khi đăng nhập, chưa có mục tự nhập thủ công)
+- [x] Đổi tên người dùng & avatar hiển thị ở Sidebar
 - [ ] Đổi font chữ cho nội dung nhật ký
 - [x] Đổi hình nền của ứng dụng (`WallpaperBackground` + lưu ảnh vào IndexedDB `db.settings`)
-- [ ] Xuất dữ liệu (`Export JSON`) và Nhập dữ liệu (`Import JSON`) để sao lưu (đã có sao lưu/khôi phục qua Google Drive, chưa có tải/nhập file JSON trực tiếp)
+- [x] Xuất dữ liệu (`Export JSON`) và Nhập dữ liệu (`Import JSON`) để sao lưu
 - [ ] _(Cân nhắc)_ Đặt mật khẩu khóa ứng dụng trước khi xem/viết nhật ký
 
 ## 7. Hoàn thiện chung

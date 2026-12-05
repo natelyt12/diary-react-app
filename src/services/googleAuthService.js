@@ -19,7 +19,7 @@ export function reqGoogleAccessToken() {
         // Nếu có response.error -> reject(...)
         // Ngược lại -> resolve(response.access_token)
         if (response.error) {
-          reject(new Error("Không biết lỗi là gì"));
+          reject(new Error("Không thể đăng nhập Google"));
           return;
         } else {
           resolve(response.access_token);
@@ -27,11 +27,7 @@ export function reqGoogleAccessToken() {
       },
       error_callback: (error) => {
         // Xử lý khi user tắt popup hoặc trình duyệt chặn popup -> reject(...)
-        reject(
-          new Error(
-            error?.message || error?.type || "Không thể đăng nhập Google",
-          ),
-        );
+        reject(new Error(error?.message || error?.type || "Bạn đã tắt Popup đăng nhập"));
       },
     });
     tokenClient.requestAccessToken();
