@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wrapped Journal — Tiến trình &amp; Quản lý dự án</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "Quicksand", sans-serif;
+        background: #fafafa;
+        color: #171717;
+        padding: 64px 48px 120px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .canvas {
+        width: 100%;
+        max-width: 1120px;
+        padding: 24px 16px;
+        display: grid;
+        grid-template-columns: 1.35fr 0.9fr;
+        gap: 64px;
+        align-items: start;
+      }
+
+      .phase-list,
+      .mgmt-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .phase-item,
+      .mgmt-item {
+        padding-bottom: 20px;
+        border-bottom: 1px dashed #e5e5e5;
+      }
+
+      .phase-item:last-child,
+      .mgmt-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+
+      .phase-meta {
+        font-size: 13px;
+        font-weight: 600;
+        color: #737373;
+        margin-bottom: 4px;
+      }
+
+      .phase-title,
+      .mgmt-title {
+        font-size: 16.5px;
+        font-weight: 700;
+        color: #171717;
+        margin-bottom: 5px;
+      }
+
+      .phase-desc,
+      .mgmt-desc {
+        font-size: 14px;
+        font-weight: 500;
+        color: #525252;
+        line-height: 1.55;
+      }
+
+      @media (max-width: 900px) {
+        .canvas {
+          grid-template-columns: 1fr;
+          gap: 44px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="canvas">
+      <!-- Cột trái: Các giai đoạn -->
+      <section class="phase-list">
+        <div class="phase-item">
+          <div class="phase-meta">Giai đoạn 01 · FigJam</div>
+          <h3 class="phase-title">Phân tích ý tưởng &amp; Lập kế hoạch</h3>
+          <p class="phase-desc">
+            Xác định mục tiêu sản phẩm, chốt phạm vi tính năng cốt lõi, lựa chọn bộ công nghệ và vẽ sơ đồ luồng màn hình.
+          </p>
+        </div>
+
+        <div class="phase-item">
+          <div class="phase-meta">Giai đoạn 02 · Figma</div>
+          <h3 class="phase-title">Thiết kế khung giao diện</h3>
+          <p class="phase-desc">
+            Phác thảo bố cục chi tiết 4 màn hình chính: Trang chủ &amp; Lịch cảm xúc, Viết nhật ký, Trích xuất và Cài đặt.
+          </p>
+        </div>
+
+        <div class="phase-item">
+          <div class="phase-meta">Giai đoạn 03 · React &amp; IndexedDB</div>
+          <h3 class="phase-title">Xây dựng &amp; Hoàn thiện tính năng</h3>
+          <p class="phase-desc">
+            Phát triển tuần tự từ khung giao diện, trình soạn thảo, lưu trữ cục bộ đến lịch cảm xúc theo quý, Dark Mode, tìm kiếm nhanh và
+            sao lưu Google Drive.
+          </p>
+        </div>
+
+        <div class="phase-item">
+          <div class="phase-meta">Giai đoạn 04</div>
+          <h3 class="phase-title">Kiểm thử &amp; Tinh chỉnh trải nghiệm</h3>
+          <p class="phase-desc">Tạo dữ liệu giả lập, rà soát giao diện Sáng/Tối qua từng mốc cập nhật trước khi hoàn thiện.</p>
+        </div>
+      </section>
+
+      <!-- Cột phải: Quản lý dự án -->
+      <section class="mgmt-list">
+        <div class="mgmt-item">
+          <h3 class="mgmt-title">Git &amp; GitHub</h3>
+          <p class="mgmt-desc">Lưu trữ và theo dõi lịch sử thay đổi rõ ràng trong quá trình phát triển.</p>
+        </div>
+
+        <div class="mgmt-item">
+          <h3 class="mgmt-title">Danh sách tính năng (TODO)</h3>
+          <p class="mgmt-desc">Ghi chú đầu việc, phân loại mức độ ưu tiên trong tài liệu nội bộ của dự án.</p>
+        </div>
+
+        <div class="mgmt-item">
+          <h3 class="mgmt-title">Kiểm thử giao diện</h3>
+          <p class="mgmt-desc">
+            Chạy kịch bản kiểm tra luồng sử dụng và độ tương thích hiển thị trên nhiều trạng thái trước khi đóng gói sản phẩm.
+          </p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

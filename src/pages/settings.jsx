@@ -12,6 +12,7 @@ import { useRef } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "../db";
 import { deleteWallpaper, saveWallpaper } from "../services/wallpaperService";
+
 const Settings = () => {
   const navigate = useNavigate();
   const {
